@@ -1,10 +1,11 @@
 // Cherish service worker: keeps the app working offline.
 // Bump VERSION whenever index.html or any app file changes, so phones pick up the new version.
-const VERSION = "cherish-v9";
+const VERSION = "cherish-v10";
 const APP = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
+  "./mentors.json",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/maskable-512.png",
@@ -45,6 +46,18 @@ self.addEventListener("fetch", e => {
   }
 
   if (url.origin !== location.origin) return;
+
+  // Mentor video list: always try the network first, so new videos appear without an app update.
+  if (url.pathname.endsWith("/mentors.json")) {
+    e.respondWith(
+      fetch(req).then(res => {
+        const copy = res.clone();
+        caches.open(VERSION).then(c => c.put("./mentors.json", copy));
+        return res;
+      }).catch(() => caches.match("./mentors.json"))
+    );
+    return;
+  }
 
   // Opening the app: always serve the cached page (works offline, starts instantly).
   if (req.mode === "navigate") {

@@ -1,0 +1,4 @@
+{
+  "_howto": "Add one entry per video to 'videos'. 'youtube' is the video ID from an unlisted YouTube link (the part after v= or youtu.be/). 'topic' must be one of: listening, conflict, hard, romance, faith, kids, money, long. 'ask' is an optional question for him to ask his wife afterwards. Example entry: {\"id\":\"bob-listening-1\",\"topic\":\"listening\",\"title\":\"What I wish I'd known about listening\",\"mentor\":\"Bob\",\"years\":42,\"mins\":3,\"youtube\":\"VIDEO_ID\",\"ask\":\"When do you feel most listened to?\"}",
+  "videos": []
+}
