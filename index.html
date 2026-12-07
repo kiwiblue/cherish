@@ -98,6 +98,12 @@ fieldset.chips legend{font-weight:600;font-size:15px;padding:0;margin-bottom:4px
 .checkrow input{width:22px;height:22px;min-height:22px;flex:none;margin:1px 0 0;accent-color:var(--coral)}
 .checkrow input:checked+span{text-decoration:line-through;color:var(--mute)}
 .lesson p{font-size:17px}
+.alert{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--soft);border-color:transparent;padding:12px 14px}.alert>span:first-child{flex:1}.alert>.row{flex:none}.alert .btn{white-space:nowrap}
+.trow{display:flex;width:100%;gap:12px;justify-content:space-between;align-items:center;padding:12px 0;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:56px;text-decoration:none}
+.trow:last-child{border-bottom:0}.trow .hint{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.chev{font-size:24px;color:var(--mute);flex:none}
+.chips.scrollchips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:10px -16px 0;padding:0 16px 2px}.scrollchips::-webkit-scrollbar{display:none}.scrollchips .chipb{flex:none}
+.linkbtn{background:none;border:0;color:var(--coral);font:600 14px Figtree;cursor:pointer;min-height:36px;padding:0}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chipb{min-height:40px;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Figtree;cursor:pointer}.chipb:hover{border-color:var(--coral)}
 .vid{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000;margin-top:12px}.vid iframe,.vid video{position:absolute;inset:0;width:100%;height:100%;border:0}
 .lrow{display:grid;grid-template-columns:7.5em 1fr 2em;gap:10px;align-items:center;margin:8px 0}.lrow .meter{margin:0}.lrow strong{text-align:right}
@@ -532,36 +538,50 @@ ${Object.entries(LANGS).map(([k,v])=>`<label class="chip"><input type="checkbox"
 
 V.today=()=>{
   const key=ymd(today()),lg=S.log[key]||{},a=todaysAction(),pr=PRAYERS[dayNo()%PRAYERS.length].replace("{her}",her());
-  const up=allDates().filter(x=>daysTo(x.next)<=14),ph=phase();
-  const liked=Object.values(S.log).filter(x=>x.fb==="liked").length;
-  const hello=new Date().getHours()<12?"Good morning":new Date().getHours()<17?"Good afternoon":"Good evening";
-  return `<div class="top"><div><small>${fmt(new Date())}</small><h1>${hello}${S.me?", "+esc(S.me):""}</h1></div></div>
-<section class="card hero ${lg.done?"":""}">
+  const dts=allDates(),ph=phase(),liked=Object.values(S.log).filter(x=>x.fb==="liked").length;
+  const hr=new Date().getHours(),hello=hr<12?"Good morning":hr<17?"Good afternoon":"Good evening";
+  /* 1. Needs attention: only time-sensitive things, shown only when they apply */
+  const att=[],al=(txt,btns)=>`<section class="card alert"><span>${txt}</span><span class="row" style="flex-wrap:nowrap">${btns}</span></section>`;
+  const pm=pendingMood();
+  if(pm&&(Date.now()-new Date(pm.at))>36e5){const sg=sigOf(pm.sig);
+    att.push(`<section class="card alert" style="display:block"><div class="lbl">${ago(pm.at)} she seemed ${esc(sg.l.toLowerCase())}</div><p style="margin:4px 0 10px">You tried: <strong>${esc(sg.r[pm.resp])}</strong>. Did it help her?</p><div class="row"><button class="btn sm pri" data-a="mout" data-v="yes">It helped</button><button class="btn sm" data-a="mout" data-v="no">Not really</button><button class="btn sm" data-a="mout" data-v="unsure">Not sure</button></div></section>`)}
+  const cs=ciState();
+  if(cs){const t=time12(S.ci.time);
+    if(cs.kind==="today")att.push(al(`<strong>Check-in tonight at ${t}.</strong> Ten minutes, phones away.`,`<button class="btn sm pri" data-a="sub" data-v="checkin" data-go="more">Start</button><button class="btn sm" data-a="ciskip">Skip</button>`));
+    else if(cs.kind==="tomorrow")att.push(al(`<strong>Check-in tomorrow at ${t}.</strong> Let ${her()} know today.`,""));
+    else att.push(al(`<strong>You missed ${DAYS[S.ci.day]}'s check-in.</strong> Ask ${her()} for ten minutes tonight.`,`<button class="btn sm pri" data-a="sub" data-v="checkin" data-go="more">Start</button><button class="btn sm" data-a="ciskip">Skip</button>`))}
+  dts.filter(x=>daysTo(x.next)<=1).forEach(x=>att.push(al(`<strong>${esc(x.name)}</strong> is ${daysTo(x.next)===0?"today":"tomorrow"}.${x.hard?" Go gently.":""}`,`<a class="btn sm" href="#dates">Dates</a>`)));
+  if(!S.hcheck.some(x=>x.m===ym())&&S.hskip!==ym()&&new Date().getDate()<=10)att.push(al(`<strong>New month.</strong> How am I going as a husband?`,`<button class="btn sm pri" data-a="fgo" data-v="check" data-go="more">2 min</button><button class="btn sm" data-a="hskip">Later</button>`));
+  if(needBackup())att.push(al(`<strong>${S.backup?"Time for a fresh backup.":"Keep her file safe."}</strong> Make a backup.`,`<button class="btn sm" data-a="sub" data-v="install" data-go="more">Back up</button>`));
+  /* 3. Everything else: one compact line each */
+  const row=(t,sub,attrs)=>`<${attrs.startsWith("href")?"a":"button"} class="trow" ${attrs}><span><strong>${t}</strong>${sub?`<br><span class="hint">${sub}</span>`:""}</span><span class="chev" aria-hidden="true">›</span></${attrs.startsWith("href")?"a":"button"}>`;
+  const rows=[];
+  const c=myCourses().find(x=>prog(x.id).done.length<x.lessons.length);
+  if(c){const n=prog(c.id).done.length,nx=c.lessons.findIndex((_,i)=>!prog(c.id).done.includes(i));rows.push(row(c.name,`${n?"Next":"Start"}: ${c.lessons[nx].t} · ${n} of ${c.lessons.length}`,`data-a="course" data-c="${c.id}" data-go="more"`))}
+  if(ph)rows.push(row(`Her cycle · ${ph.n}`,`Day ${ph.day} of ${ph.len}. ${ph.tip}`,`data-a="sub" data-v="cycle" data-go="more"`));
+  const up=dts.filter(x=>daysTo(x.next)>1&&daysTo(x.next)<=14);
+  rows.push(row("Coming up",up.length?up.slice(0,2).map(x=>`${esc(x.name)} · ${inDays(daysTo(x.next)).toLowerCase()}`).join("<br>"):"Nothing in the next fortnight",`href="#dates"`));
+  const mine=loadItems().flatMap(([,it])=>it).filter(x=>S.load[x.k]==="me");
+  rows.push(mine.length?row(`Jobs you own · ${mine.length}`,mine.slice(0,2).map(x=>esc(x.t)).join(" · ")+(mine.length>2?" …":""),`data-a="sub" data-v="load" data-go="more"`):row("The mental load",`What is ${her()} carrying that you could own?`,`data-a="sub" data-v="load" data-go="more"`));
+  rows.push(row("Need help right now?","Wife translator: what she says, what she needs",`href="#translator"`));
+  const nd=nextDevo(),op=S.pray.filter(x=>!x.ans);
+  return `<div class="top"><div><small>${fmt(new Date())}${liked?` · ${liked} ${liked===1?"thing":"things"} she liked`:""}</small><h1>${hello}${S.me?", "+esc(S.me):""}</h1></div></div>
+<section class="card hero">
 <svg class="bg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-8-5-8-11.5A4.5 4.5 0 0 1 12 6a4.5 4.5 0 0 1 8 3.5C20 16 12 21 12 21z"/></svg>
 <div class="lbl">One small thing for ${her()} today · ${LANGS[a.l]}</div>
 <h2 class="${lg.done?"done":""}">${esc(a.t)}</h2>
-${!lg.done?`<div class="row"><button class="btn pri" data-a="done" data-i="${a.i}">Done it</button><button class="btn lite" data-a="shuffle">Not today, another</button></div>`
+${!lg.done?`<div class="row"><button class="btn pri" data-a="done" data-i="${a.i}">Done it</button><button class="btn lite" data-a="shuffle">Another</button></div>`
 :!lg.fb?`<p>Nice work. How did it land?</p><div class="row"><button class="btn pri" data-a="fb" data-v="liked">She liked it</button><button class="btn ghost" data-a="fb" data-v="missed">Missed the mark</button></div>`
 :`<p>${lg.fb==="liked"?"Noted. More like this.":"Good to know. We'll show fewer like that."}</p>`}
 </section>
-${ciCard()}
-${moodCard()}
-<section class="card"><div class="lbl">Pray for her</div><p style="font-size:18px;font-family:Fraunces,serif">${pr}</p>
-${(()=>{const nd=nextDevo(),op=S.pray.filter(x=>!x.ans);return `${op.length?`<p class="hint" style="margin-top:8px">Also on your list: ${op.slice(0,2).map(x=>esc(x.t)).join(" · ")}</p>`:""}<div class="row" style="margin-top:10px">${nd?`<button class="btn sm pri" data-a="fopen" data-c="${nd.sr.id}" data-i="${nd.i}" data-go="more">Today's devotion</button>`:`<button class="btn sm" data-a="sub" data-v="faith" data-go="more">Devotions</button>`}<button class="btn sm" data-a="fgo" data-v="pray" data-go="more">Prayer list</button></div>`})()}</section>
-${(()=>{const d=new Date().getDate();if(S.hcheck.some(x=>x.m===ym())||S.hskip===ym()||d>10)return "";return `<section class="card row" style="justify-content:space-between"><span>New month: how am I going as a husband?</span><span class="row"><button class="btn sm pri" data-a="fgo" data-v="check" data-go="more">Two minutes</button><button class="btn sm" data-a="hskip">Later</button></span></section>`})()}
-${(()=>{const c=myCourses().find(x=>prog(x.id).done.length<x.lessons.length);if(!c)return "";const n=prog(c.id).done.length;
-return `<section class="card"><div class="lbl">Your season · ${esc(S.stage)}</div><h3 style="margin:6px 0 4px">${c.name}</h3><p class="hint">${n?`Next: ${c.lessons[c.lessons.findIndex((_,i)=>!prog(c.id).done.includes(i))].t}`:c.blurb}</p><button class="btn sm pri" data-a="course" data-c="${c.id}" data-go="more">${n?"Continue":"Start"} · ${n} of ${c.lessons.length}</button></section>`})()}
-${ph?`<section class="card"><div class="row" style="justify-content:space-between"><div class="lbl">Her cycle · day ${ph.day} of ${ph.len}</div><span class="pill">${ph.n}</span></div>
-<div class="phase">${PHASES.map((_,i)=>`<span class="${i===ph.i?"on":""}"></span>`).join("")}</div><p>${ph.tip}</p><p class="hint">Every woman is different. Ask her what actually helps.</p></section>`:""}
-<section class="card"><div class="row" style="justify-content:space-between"><div class="lbl">Coming up in the next fortnight</div><a href="#dates" class="hint">All dates</a></div>
-${up.length?`<ul class="list">${up.map(x=>`<li><span>${esc(x.name)}${x.hard?' <span class="pill">Go gently</span>':""}</span><strong style="white-space:nowrap">${inDays(daysTo(x.next))}</strong></li>`).join("")}</ul>`:`<p class="hint">Nothing in the next two weeks.</p>`}</section>
-${needBackup()?`<section class="card row" style="justify-content:space-between"><span>${S.backup?"It's been a while since your last backup.":"Keep her file safe: make a backup."}</span><button class="btn sm" data-a="sub" data-v="install" data-go="more">Back up</button></section>`:""}
-${(()=>{const mine=loadItems().flatMap(([,it])=>it).filter(x=>S.load[x.k]==="me");
-if(!mine.length)return `<section class="card row" style="justify-content:space-between"><span>What jobs is ${her()} carrying that you could own?</span><button class="btn sm" data-a="sub" data-v="load" data-go="more">Mental load</button></section>`;
-return `<section class="card"><div class="row" style="justify-content:space-between"><div class="lbl">Jobs you own</div><button class="btn sm" data-a="sub" data-v="load" data-go="more">See all</button></div><ul class="list">${mine.slice(0,4).map(x=>`<li>${esc(x.t)}</li>`).join("")}</ul>${mine.length>4?`<p class="hint">and ${mine.length-4} more</p>`:""}</section>`})()}
-<section class="card row" style="justify-content:space-between"><span><strong>${liked}</strong> ${liked===1?"thing":"things"} she liked so far</span><a class="btn sm" href="#translator">Need help now?</a></section>`;
+${(view.allAtt?att:att.slice(0,3)).join("")}${att.length>3&&!view.allAtt?`<button class="linkbtn" data-a="allatt" style="margin:0 0 4px 4px">Show ${att.length-3} more ${att.length-3===1?"reminder":"reminders"}</button>`:""}
+<section class="card"><div class="row" style="justify-content:space-between"><div class="lbl">How does ${her()} seem?</div><button class="linkbtn" data-a="mshare">Text her a check-in</button></div>
+<div class="chips scrollchips">${SIGNALS.map(x=>`<button class="chipb" data-a="msig" data-k="${x.k}">${x.l}</button>`).join("")}</div></section>
+<section class="card"><div class="lbl">Pray for her</div><p style="font-size:18px;font-family:Fraunces,serif;margin:6px 0 0">${pr}</p>
+${op.length?`<p class="hint" style="margin-top:8px">Also: ${op.slice(0,2).map(x=>esc(x.t)).join(" · ")}</p>`:""}
+<div class="row" style="margin-top:10px">${nd?`<button class="btn sm" data-a="fopen" data-c="${nd.sr.id}" data-i="${nd.i}" data-go="more">Today's devotion</button>`:`<button class="btn sm" data-a="sub" data-v="faith" data-go="more">Devotions</button>`}<button class="btn sm" data-a="fgo" data-v="pray" data-go="more">Prayer list</button></div></section>
+<section class="card" style="padding:4px 16px">${rows.join("")}</section>`;
 };
-
 V.her=()=>{
   const total=FILE_SECTIONS.reduce((n,[k])=>n+((S.file[k]||[]).length),0);
   return `<div class="top"><div><small>${total} notes kept</small><h1>${her()}'s file</h1></div></div>
@@ -998,6 +1018,7 @@ document.addEventListener("click",e=>{
       const o=$("#apout");o.hidden=false;o.innerHTML=`<p style="margin:0;font-family:Fraunces,serif;font-size:18px">${esc(txt)}</p>`;o.dataset.t=txt;$("#apcopy").hidden=false},
     apcopy(){const t=$("#apout").dataset.t;try{navigator.clipboard.writeText(t).then(()=>toast("Copied"),()=>toast("Couldn't copy"))}catch(err){toast("Couldn't copy")}},
     msig(){view.sub="moods";view.arg="s:"+b.dataset.k;view.mn="";if(route()!=="more"){keepSub=true;location.hash="#more"}else{render();scrollTo(0,0)}},
+    allatt(){view.allAtt=true;render()},
     mhome2(){view.arg=null;render();scrollTo(0,0)},
     mtry(){addMood(+b.dataset.i);toast("Good. Cherish will ask later if it helped.");view.arg=null;render();scrollTo(0,0)},
     mjust(){addMood(null);toast("Logged");view.arg=null;render();scrollTo(0,0)},
