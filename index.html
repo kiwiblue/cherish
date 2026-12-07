@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5a1a33">
+<title>Cherish</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cherish">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, steady, a little wry. A good friend who's been married 30 years.
+   IDEA: a husband's pocket notebook, one page a day, kept for one person.
+   PICTURE: the Today card, a deep wine page with her name and one small thing to do.
+   COLOUR and TYPE: wine #5a1a33 dominant, blush #f7e4df support, coral #e0584a accent; Fraunces titles, Figtree text.
+   LAYOUT: phone-first single column, tab bar at the bottom, bottom sheets for capture. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fffaf8,#160a10);--card:light-dark(#ffffff,#241319);--soft:light-dark(#f7e4df,#33181f);
+--ink:light-dark(#2a1219,#f6e9ea);--mute:light-dark(#7a5c63,#b9a0a6);--line:light-dark(#efd9d4,#3d2128);
+--wine:#5a1a33;--wine2:light-dark(#5a1a33,#7a2747);--coral:#e0584a;--onwine:#fff3f0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:700;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:34px}h2{font-size:24px}h3{font-size:19px}
+p{margin:.4em 0}
+.app{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 96px)}
+.top{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:16px}
+.top small{color:var(--mute);display:block;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+.hero{background:var(--wine2);color:var(--onwine);border:0;padding:22px 20px;position:relative;overflow:hidden}
+.hero h2{font-size:27px;margin:6px 0 10px}
+.hero .lbl{color:var(--onwine);opacity:.85;font-size:14px}
+.hero svg.bg{position:absolute;right:-30px;top:-30px;width:170px;opacity:.13;pointer-events:none}
+.lbl{font-size:14px;color:var(--mute);font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{text-decoration:none;display:inline-flex;align-items:center;font:600 16px Figtree,sans-serif;min-height:44px;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--coral);border-color:var(--coral);color:#fff}
+.btn.ghost{background:transparent;border-color:rgba(255,243,240,.4);color:var(--onwine)}
+.btn.lite{background:rgba(255,243,240,.14);border:0;color:var(--onwine)}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.tab:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+input,select,textarea{font:16px Figtree,sans-serif;width:100%;min-height:44px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+textarea{min-height:88px;resize:vertical}
+label{display:block;margin:12px 0 4px;font-weight:600;font-size:15px}
+.hint{font-size:14px;color:var(--mute)}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
+.list li:last-child{border-bottom:0}
+.x{background:none;border:0;color:var(--mute);font-size:22px;width:44px;height:44px;cursor:pointer;flex:none}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--soft);font-size:13px;font-weight:600;white-space:nowrap}
+.seg{display:flex;background:var(--soft);border-radius:12px;padding:4px;gap:4px}
+.seg button{flex:1;min-height:40px;border:0;border-radius:9px;background:transparent;color:var(--ink);font:600 15px Figtree;cursor:pointer}
+.seg button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.entry{cursor:pointer;display:block;width:100%;text-align:left;font:inherit;color:inherit}
+.entry h3{font-size:18px}
+.quip{font-style:italic;color:var(--coral);font-weight:600}
+.sec h4{margin:14px 0 4px;font-size:15px}
+.sec ul{margin:0;padding-left:20px}
+.ask{background:var(--soft);border-radius:12px;padding:12px;margin-top:14px}
+.back{background:none;border:0;color:var(--coral);font:600 16px Figtree;min-height:44px;padding:0;cursor:pointer}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav.tabs .in{display:flex;width:100%;max-width:560px}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 10px;text-decoration:none;color:var(--mute);font-size:12px;font-weight:600}
+.tab svg{width:24px;height:24px}
+.tab.on{color:var(--coral)}
+.fab{position:fixed;right:max(18px,calc(50% - 262px));bottom:calc(env(safe-area-inset-bottom) + 80px);width:58px;height:58px;border-radius:50%;background:var(--coral);color:#fff;border:0;font-size:30px;box-shadow:0 6px 18px rgba(90,26,51,.35);cursor:pointer;z-index:6}
+.sheet{position:fixed;inset:0;background:rgba(20,6,12,.45);display:none;align-items:end;justify-content:center;z-index:10}
+.sheet.open{display:flex}
+.sheet .pane{background:var(--bg);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:20px 18px calc(env(safe-area-inset-bottom) + 20px);max-height:90vh;overflow:auto}
+.big{font-family:Fraunces,serif;font-size:clamp(44px,14vw,64px);font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 90px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;opacity:0;transition:opacity .25s;pointer-events:none;z-index:20}
+.toast.on{opacity:1}
+.phase{display:flex;gap:4px;margin:10px 0}
+.phase span{flex:1;height:8px;border-radius:4px;background:var(--soft)}
+.phase span.on{background:var(--coral)}
+.done{opacity:.55}
+.banner{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 10px);width:min(520px,calc(100% - 24px));background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 12px 10px 16px;display:flex;gap:10px;align-items:center;justify-content:space-between;z-index:15;font-weight:600}
+.steps{margin:0;padding-left:22px}.steps li{margin:6px 0}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="app" id="app"><h1>Cherish</h1><p>Loading…</p></div>
+<nav class="tabs" id="tabs" hidden><div class="in">
+<a class="tab" href="#today" data-t="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Today</a>
+<a class="tab" href="#her" data-t="her"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6"/></svg>Her file</a>
+<a class="tab" href="#translator" data-t="translator"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/><path d="M9 10h.01M12 10h.01M15 10h.01"/></svg>Translator</a>
+<a class="tab" href="#dates" data-t="dates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Dates</a>
+<a class="tab" href="#more" data-t="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>More</a>
+</div></nav>
+<button class="fab" id="fab" aria-label="Quick capture something she said" hidden>+</button>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="pane" id="pane"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+/* ---------- content ---------- */
+const LANGS={words:"Kind words",time:"Time together",gifts:"Thoughtful gifts",help:"Practical help",touch:"Affection"};
+const ACTIONS=[
+["words","Text her one specific thing you noticed she did well today."],
+["words","Tell her something you admire about how she handles the kids, work or friends."],
+["words","Write a two-line note and leave it where she'll find it in the morning."],
+["words","Thank her for one thing she does that nobody usually notices."],
+["words","Tell her, in front of someone else, something you're proud of her for."],
+["words","Ask about the thing she was worried about yesterday, and just listen."],
+["words","Tell her one reason you'd marry her all over again."],
+["words","Send her a photo of the two of you and say what you remember about that day."],
+["time","Put your phone in another room for the first 30 minutes after you get home."],
+["time","Ask her to walk with you after dinner, even just around the block."],
+["time","Ask her a question you've never asked before, like what she wanted to be at ten."],
+["time","Make a cuppa for both of you and sit down together for ten minutes."],
+["time","Plan the next date night yourself, babysitter included, and tell her it's sorted."],
+["time","Turn off the TV for one evening and ask how she's really going."],
+["time","Pray with her tonight, even a short one, holding her hand."],
+["time","Ask her what the best part of her week has been so far."],
+["gifts","Pick up her favourite snack or coffee on the way home, no occasion needed."],
+["gifts","Check her file's wish list and order one small thing from it."],
+["gifts","Bring home flowers she likes, not just whatever the servo had."],
+["gifts","Print a favourite photo of her and frame it."],
+["gifts","Buy a book or podcast subscription linked to something she's into right now."],
+["gifts","Leave a small treat in her bag or car with a note."],
+["help","Take one job she normally does and do it completely without being asked."],
+["help","Own dinner tonight: plan it, cook it, clean up after it."],
+["help","Do the bedtime routine on your own and tell her to put her feet up."],
+["help","Look ahead at this week's calendar and take one appointment or errand off her."],
+["help","Check what's running low in the house and restock it before she notices."],
+["help","Clean her car inside and out, and fill it with fuel."],
+["help","Sort one thing that's been bugging her, like a squeaky door or a messy cupboard."],
+["help","Take the kids out for two hours on the weekend so she gets the house to herself."],
+["touch","Give her a long hug when you first see her today, at least 20 seconds."],
+["touch","Hold her hand when you're out together."],
+["touch","Offer a shoulder or foot rub tonight, with no expectations after."],
+["touch","Kiss her goodbye properly in the morning, not a peck on the way out."],
+["touch","Sit close to her on the couch tonight instead of in your own chair."],
+["touch","Put your hand on her back as you walk past, just to say you're here."],
+["help","Ask her: what's one thing I could take off your plate this week? Then do it."],
+["words","Ask her how she would like to be loved this week, and write down what she says."],
+["time","Get up first and let her sleep in, then bring her breakfast or coffee."],
+["words","Pray for her by name before you get out of bed, then tell her you did."],
+["words","Tell her one way you've seen her grow since you met."],
+["words","Message her mid-morning just to say you're thinking about her. No questions, no logistics."],
+["words","Tell the kids, where she can hear you, one thing you love about their mum."],
+["words","List three things she did this week that kept the family running, and read them to her."],
+["words","Tell her she's beautiful, and say exactly what you notice, not just the word."],
+["words","Ask about a dream she's mentioned, and tell her you'll back her in it."],
+["words","Thank her for something specific from your first year of marriage."],
+["time","Ask her to show you something she's into right now, a show, a song or a project, and give it your full attention."],
+["time","Sit outside together tonight, even for 15 minutes."],
+["time","Ask her: \"What's been on your mind lately that we haven't talked about?\""],
+["time","Look through old photos together and talk about one memory."],
+["time","Go to bed at the same time as her tonight."],
+["time","Read a Psalm together before bed."],
+["time","Plan a weekend breakfast out somewhere she likes."],
+["gifts","Write her a proper letter, by hand. That counts as a gift."],
+["gifts","Replace something of hers that's worn out or broken."],
+["gifts","Bring her a coffee made exactly how she likes it. Check her file if you're not sure."],
+["gifts","Book something she'd enjoy but wouldn't book for herself, like a massage, a class or a concert."],
+["help","Make the phone call she's been putting off: the plumber, the insurer or the school."],
+["help","Plan next week's meals and do the shopping."],
+["help","Do a full load of washing: wash, dry, fold and put away."],
+["help","Get everyone out the door this morning on your own."],
+["help","Make her breakfast or pack her lunch before she starts her day."],
+["help","Clean the bathroom properly, without mentioning it."],
+["help","Do tonight's dishes and wipe down the benches."],
+["help","Empty the dishwasher, take the bins out and tidy the entry before she's up."],
+["touch","Play with her hair or rub her shoulders while you watch something together."],
+["touch","Greet her with a hug and a kiss before anything else when you get home."],
+["touch","Hold her hand while you pray together tonight."],
+["touch","Slow dance with her in the kitchen for one song."],
+["time","Plan a cheap night in with her choice of food and movie.","Newlyweds"],
+["words","Ask her about one family tradition she'd love to keep in your home.","Newlyweds"],
+["help","Read up on what's happening in this week of the pregnancy, then ask her how she's finding it.","Expecting"],
+["touch","Offer a foot or back rub. Her body is working hard.","Expecting"],
+["help","Take over one baby task completely: the hospital bag, the car seat or the nursery list.","Expecting"],
+["help","Take the night feed or settle the baby tonight so she gets a solid block of sleep.","Babies and little kids"],
+["help","Do the whole bath-and-bed routine and tell her the evening is hers.","Babies and little kids"],
+["time","Book a babysitter and a date this month, and organise it all yourself.","Babies and little kids"],
+["help","Do the lunches and uniform check tonight.","School-age kids"],
+["help","Take over one child's sport or activity run this week.","School-age kids"],
+["time","Take one of the teenagers out for a meal so she gets a quiet evening.","Teenagers"],
+["words","Back her up in front of the kids today, even if you'd have done it differently.","Teenagers"],
+["time","Plan something new to try together: a class, a long walk or a weekend away.","Empty nest"],
+["words","Ask her what she'd like this new season of life to be about for her.","Empty nest"],
+["help","Keep the bedroom cool tonight and ask whether a fan or cold water would help.","Perimenopause or menopause"],
+["words","Tell her she never has to explain her mood to you. You're on her side.","Perimenopause or menopause"],
+["help","Read one good article on menopause, then ask her what it's been like for her.","Perimenopause or menopause"],
+["words","Say the name of the person you've lost, and ask how she's going with it today.","Grief or a hard season"],
+["help","Take one decision or job completely off her today so she can just get through.","Grief or a hard season"],
+["time","Sit with her for a while without trying to fix things or cheer her up.","Grief or a hard season"]
+];
+const PRAYERS=[
+"Lord, give {her} rest where she's tired and peace where she's anxious.",
+"Help me love {her} the way Christ loves the church: patiently, and giving myself up.",
+"Show me one way to lighten {her} load today, and give me eyes to see it.",
+"Protect {her} heart, her health and her friendships today.",
+"Let {her} know she is deeply loved, by You and by me.",
+"Give {her} wisdom and courage for whatever she faces today.",
+"Make me quick to listen to {her}, slow to speak and slow to anger.",
+"Thank You for {her}. Help me never take her for granted.",
+"Where I've hurt {her}, give me humility to own it and make it right.",
+"Fill {her} with joy today, and let our home be a place of rest for her.",
+"Help me live with {her} in an understanding way, honouring her as You do.",
+"Grow {her} dreams, and help me champion them, not compete with them.",
+"Strengthen {her} body and renew her mind today.",
+"Make our marriage a picture of Your faithfulness to everyone who sees it.",
+"Guard {her} from comparison, and help her see herself the way You see her.",
+"Give {her} good friends who build her up and walk with her.",
+"Bless the work of {her} hands today, at home and wherever she goes.",
+"Where {her} is carrying worry, help her hand it to You, because You care for her.",
+"Help me notice what {her} needs before she has to ask.",
+"Give {her} grace for herself on the days she feels she's fallen short.",
+"Heal the old hurts in {her} heart, including the ones I've caused.",
+"Let {her} sleep well tonight and wake up rested.",
+"Help me lead our home by serving, the way Jesus did.",
+"Make {her} brave in the things You've called her to.",
+"Keep {her} safe as she travels and goes about her day.",
+"Draw {her} close to You today, and draw us closer to each other.",
+"Give me words that build {her} up, and help me hold back the ones that don't.",
+"Let {her} feel cherished today, not just loved in theory."
+];
+const PHRASES=[
+{q:"\"I'm fine.\"",f:"Translation: she is not fine. Proceed with care.",mean:"She might be tired, hurt or overloaded, and not ready to explain yet. Or she might genuinely be fine.",do:["Slow down and notice what's going on around her.","Say: \"Okay. I'm here if you want to talk later.\"","Quietly take something off her plate."],dont:["Take it at face value and turn the TV back on.","Push her to explain right now."],ask:"\"When you say you're fine, how can I tell if you'd like me to dig a little?\""},
+{q:"\"Do whatever you want.\"",f:"This is not permission. This is a test, and the answer is not \"cool, I'll go fishing\".",mean:"She may feel her opinion hasn't been heard, or she's too tired to argue for it.",do:["Pause and ask what she'd prefer.","Name what you think matters to her and check you've got it right."],dont:["Do exactly what you wanted and call it settled.","Get defensive about being \"allowed\"."],ask:"\"I'd really like to know what you'd choose. What would make this good for you?\""},
+{q:"\"We need to talk.\"",f:"Heart rate up. Phone down. Breathe.",mean:"Something matters to her and she wants your full attention. It isn't always bad news.",do:["Give it your full attention as soon as you reasonably can.","Listen to understand before you answer.","Summarise what you heard before you respond."],dont:["Ask \"What did I do now?\"","Delay it for days."],ask:"\"Is now a good time, or would tonight after the kids are in bed be better?\""},
+{q:"\"Nothing's wrong.\"",f:"Something is wrong. You may or may not be the something.",mean:"She may not have words for it yet, or she doesn't feel safe raising it right now.",do:["Stay warm and close. Offer a hug.","Check in later with a gentle question."],dont:["Interrogate her.","Sulk because she won't tell you."],ask:"\"Okay. If something comes up later, I'd really like to hear it.\""},
+{q:"\"I don't mind where we eat.\"",f:"She minds. She has three places in mind and has ruled out yours.",mean:"She's tired of deciding everything and would love you to lead, but with her tastes in mind.",do:["Suggest two options she likes (check her file) and let her pick.","Make the booking yourself."],dont:["Pick the place only you like.","Bounce the decision back to her."],ask:"\"Want me to just choose? Thai or that little Italian place?\""},
+{q:"\"It's not a big deal.\"",f:"It was a big enough deal to mention.",mean:"It matters to her but she doesn't want to seem needy or start a fight.",do:["Treat it as worth doing anyway.","Follow through without making it a big moment."],dont:["Agree that it's nothing and forget it."],ask:"\"It sounds like it matters a bit. Would it help if I sorted it?\""},
+{q:"\"You never listen.\"",f:"\"Never\" is a strong word. Don't say that. Seriously, don't.",mean:"She's felt unheard more than once and it's built up. The \"never\" is the pain talking, not a statistic.",do:["Put everything down and turn towards her.","Repeat back what she's saying until she says you've got it.","Ask what you missed."],dont:["Argue the word \"never\".","List times you did listen."],ask:"\"I want to get this right. What do you most need me to hear?\""},
+{q:"\"I'm just tired.\"",f:"Tired, plus about eleven other things she's carrying.",mean:"Often true. Sometimes it's a container for stress, the mental load or feeling alone in it.",do:["Take over the evening without being asked.","Offer an early night and handle the rest."],dont:["Say \"Me too\" and compare tiredness."],ask:"\"Is it sleep tired, or everything-on-your-plate tired?\""},
+{q:"\"Notice anything different?\"",f:"Do not guess. Do not say \"Did you lose weight?\". Just look.",mean:"She made an effort and would love you to see it, and to see her.",do:["Look properly. Hair, clothes, the house, a project.","If you're stuck, be honest and warm: \"You look great. What did I miss?\""],dont:["Shrug.","Guess wildly with something that could offend."],ask:"\"Tell me, I want to notice these things.\""},
+{q:"\"I don't want anything for my birthday.\"",f:"She wants something. Specifically, she wants you to have thought about it.",mean:"She doesn't want you to spend much, but she does want to feel thought of.",do:["Go to her file's wish list.","Plan something thoughtful, even if it's small or free.","Write a card that says something real."],dont:["Take her literally and give nothing."],ask:"\"I'm going to do something anyway. Is there anything you'd really love this year?\""},
+{q:"\"Whatever.\"",f:"The conversation has closed. You are now outside the building.",mean:"She's frustrated and feels the conversation isn't going anywhere.",do:["Stop pushing your point.","Say you'd like to come back to it when you're both calmer."],dont:["Say \"Fine, whatever then.\"","Walk off without a word."],ask:"\"I don't think I've understood you yet. Can we try again later?\""},
+{q:"\"I'm not angry, I'm disappointed.\"",f:"Worse than angry. Much worse.",mean:"She hoped for something from you and it didn't happen. It's about trust.",do:["Own it plainly, with no excuses.","Tell her what you'll do differently, and then do it."],dont:["Explain why it wasn't your fault."],ask:"\"What did you hope would happen? I want to understand.\""},
+{q:"\"You always do this.\"",f:"Again: do not dispute \"always\".",mean:"This is a pattern she's noticed, and she's tired of it repeating.",do:["Ask what the pattern looks like to her.","Pick one change and stick to it."],dont:["Argue about the exceptions."],ask:"\"What does it look like from your side? I'd like to change it.\""},
+{q:"\"I'll just do it myself.\"",f:"This is not a win for you. You've been sacked from the job.",mean:"She's asked before, or it's quicker than explaining. She's tired of carrying it alone.",do:["Say \"No, I've got it,\" and do it now.","Take that job on permanently so she never has to ask again."],dont:["Let her.","Say \"Fine, if you're going to be like that.\""],ask:"\"Is this one of the jobs you'd like me to own for good?\""},
+{q:"\"Are you really wearing that?\"",f:"You are not. Go and get changed.",mean:"She cares how you look, and how you look together. It's rarely an attack.",do:["Ask what she'd suggest.","Change without sulking. It's just a shirt."],dont:["Take it as a judgement on your whole personality."],ask:"\"What would you like me to wear?\""},
+{q:"\"Go, have fun.\"",f:"Have fun. Not too much fun. Home when you said.",mean:"She may be happy for you, or quietly wishing she got a break too.",do:["Thank her, sincerely.","Ask when she'd like a night out of her own, and make it happen.","Come home when you said you would."],dont:["Assume she's thrilled.","Roll in an hour late."],ask:"\"Thank you. When can I give you a night off?\""},
+{q:"\"I just need a minute.\"",f:"A minute can be anywhere from 1 to 90 minutes. Do not time it.",mean:"She's at capacity and needs space to reset.",do:["Give her the space, and take the kids or the noise with you.","Check back gently later."],dont:["Follow her around asking what's wrong."],ask:"\"Take as long as you need. I'll look after things here.\""},
+{q:"\"You don't have to do anything.\"",f:"Do something.",mean:"She doesn't want to be a burden, or doesn't want to have to spell it out.",do:["Do one small helpful thing anyway.","Stay close. Being there counts."],dont:["Take her literally and do nothing."],ask:"\"I want to. What's one small thing that would help?\""},
+{q:"\"Did you hear what I said?\"",f:"You didn't. Be honest. She already knows.",mean:"She noticed you drifted off, and it made her feel unimportant.",do:["Be honest: \"Sorry, I didn't. Tell me again?\"","Put the phone down and face her."],dont:["Bluff your way through.","Get annoyed about being caught."],ask:"\"Sorry, I missed it. I'm listening now.\""},
+{q:"\"Fine. I'll ask someone else.\"",f:"Your position as first choice is under review.",mean:"She's let down that she couldn't count on you for this.",do:["Step up now if you can.","If you really can't, say so kindly and offer a time when you can."],dont:["Look relieved."],ask:"\"I'm sorry. I'd like to help. When do you need it by?\""},
+{q:"\"Why are you so quiet?\"",f:"Turns out silence isn't neutral. Who knew.",mean:"She's wondering whether something's wrong between you, or whether you're upset with her.",do:["Tell her what's on your mind, even briefly.","Reassure her if it's nothing to do with her."],dont:["Say \"Nothing\" and leave it there."],ask:"\"It's work stuff, not us. Can I talk it through with you?\""},
+{q:"\"I feel like we're just flatmates.\"",f:"Not a compliment, even to the flatmate.",mean:"She misses closeness. She's asking for more of you, not less.",do:["Take it seriously, not as criticism.","Plan regular time together and protect it.","Start small daily habits: a real hello, a walk, praying together."],dont:["Get defensive.","List everything you do around the house."],ask:"\"I miss us too. What's one thing that would help you feel close again?\""},
+{q:"\"I'm going to bed.\"",f:"Could be an exit, could be tired, could be a hint. Read the room.",mean:"She's done for the day, or done with the conversation.",do:["Say goodnight warmly.","If you've just disagreed, say \"Can we finish this tomorrow? I love you.\""],dont:["Let her go to bed upset without a kind word."],ask:"\"Is there anything you need before you sleep?\""},
+{q:"\"Don't worry about it.\"",f:"Worry about it. A little.",mean:"She's given up expecting help with it, or doesn't want to ask twice.",do:["Do the thing anyway.","Tell her it's done, simply."],dont:["Be relieved and move on."],ask:"\"I'd like to help with this. Can I take it?\""}
+];
+const SITUATIONS=[
+{q:"She's crying and I don't know why",f:"You don't need to know why yet. You need to be a good place to cry.",mean:"Tears can be grief, stress, hormones, exhaustion, or everything at once. Understanding can come later.",do:["Come close and say \"I'm here.\"","Offer a hug, and if she leans away, sit nearby.","Wait. Silence is okay.","Later, ask gently if she wants to talk about it."],dont:["Try to fix it straight away.","Ask \"What's wrong now?\"","Make it about how it's affecting you."],ask:"\"Do you want me to hold you, or give you a little space?\""},
+{q:"She's overwhelmed",f:"Her brain has 47 tabs open and one of them is playing music.",mean:"Too many demands and not enough of her. She needs load taken, not advice given.",do:["Ask: \"What are the top three things on your mind?\"","Take one or two completely, start to finish.","Clear the evening: dinner, kids, dishes."],dont:["Say \"Just relax.\"","Offer a better system for her to manage it all."],ask:"\"What's one thing I can take right now so it's off your mind?\""},
+{q:"She's sick",f:"Man flu rules don't apply. She is to be treated as royalty.",mean:"She can't run her usual load, and she may feel guilty about it.",do:["Take over the house and kids without fuss.","Bring water, tissues, tea and medicine.","Check in, then let her rest."],dont:["Ask what needs doing every five minutes.","Leave the mess for when she's better."],ask:"\"What would make you most comfortable right now?\""},
+{q:"Family is coming to stay",f:"Battle stations. You are the hospitality team.",mean:"Visits can be lovely and a lot of work. She may carry most of the planning and emotional load.",do:["Ask what needs doing beforehand and take half.","Step in when conversations get tense.","Give her breaks during the visit."],dont:["Disappear to the shed.","Side with family against her."],ask:"\"What would make this visit easier for you?\""},
+{q:"We just had a fight",f:"Nobody wins an argument with their wife. You can only win the marriage.",mean:"You're both flooded. Real repair comes after you've calmed down.",do:["Take a 20-minute pause if voices are rising (More > Pause).","Pray, and think about your own part.","Come back and own your part first."],dont:["Leave without saying you'll come back.","Keep score.","Apologise with a \"but\"."],ask:"\"I'd like to understand what that was like for you. Can we try again?\""},
+{q:"She had a bad day at work",f:"Your job tonight: listener. Not consultant, not HR.",mean:"She mostly wants to be heard and backed up.",do:["Ask \"Fix it or listen?\"","Take her side.","Handle dinner and the evening."],dont:["Point out what she could have done better.","Defend the person who upset her."],ask:"\"Do you want me to help solve it, or just hear it?\""},
+{q:"She's exhausted from a newborn",f:"She's running on 3 hours of sleep and pure love. Be the reserve tank.",mean:"Deep sleep loss affects mood, memory and patience. She needs rest more than anything.",do:["Take a night feed or the early shift.","Guard her naps.","Keep the house ticking over: meals, washing, visitors."],dont:["Say \"I'm tired too.\"","Expect normal energy from her."],ask:"\"What would give you the best stretch of sleep this week?\""},
+{q:"She's grieving",f:"No jokes here. Just be there, for the long haul.",mean:"Grief comes in waves, sometimes months or years later, often on anniversaries.",do:["Say the person's name. Remember the dates.","Let her be sad without trying to cheer her up.","Keep showing up after everyone else has moved on."],dont:["Put a timeline on it.","Use quick spiritual answers to close the subject."],ask:"\"How is it for you today? Do you want to talk about them?\""},
+{q:"She's anxious about something",f:"You're not the calm-down button, but you can be the calm.",mean:"Her mind is running through what could go wrong. She needs steadiness more than logic.",do:["Ask her to tell you what she's worried about, all of it.","Offer to pray together.","Help with one practical next step."],dont:["Say \"Don't worry about it.\"","Dismiss it as silly."],ask:"\"What's the worst part of it for you? What would help?\""},
+{q:"She's angry with me and I don't know why",f:"You're in trouble and you don't know the charge. Plead humble.",mean:"Something you did, or didn't do, has hurt her. It may be the last straw on a pile.",do:["Ask, calmly: \"I can tell I've upset you. Will you help me understand?\"","Listen to the whole thing before you respond.","Own what's yours, even if it's only part of it."],dont:["Say \"What did I do now?\"","Defend yourself before she's finished."],ask:"\"I want to make this right. What did it feel like from your side?\""},
+{q:"She's hurt by a friend",f:"You are not to text the friend. Put the phone down.",mean:"Friendships matter deeply to her, and this one has hurt.",do:["Listen to the whole story.","Take her side, gently.","Help her think it through only if she asks."],dont:["Say \"Just ignore her.\"","Defend the friend.","Fix it for her."],ask:"\"That sounds painful. What do you think you'd like to do?\""},
+{q:"She's feeling down about herself",f:"Your job: be the mirror that tells the truth. The good truth.",mean:"She's lost sight of what's good in her. She needs to hear it from you, specifically.",do:["Tell her three specific things you love and admire about her.","Remind her who she is to you and to God.","Take something off her plate so she can rest."],dont:["Say \"Don't be silly.\"","Offer a self-improvement plan."],ask:"\"What's been making you feel this way?\""},
+{q:"She's had a miscarriage",f:"No jokes. Just love.",mean:"This is the loss of a child, whatever the stage. Grief can be deep and long, and she may feel very alone in it.",do:["Say the baby was real and is grieved.","Take over the practical load: meals, calls, the house.","Ask if she'd like to name the baby or mark the day.","Add the date to Dates and mark it as a hard day."],dont:["Say \"At least…\" anything.","Say \"You can try again\".","Go quiet because you don't know what to say."],ask:"\"I'm grieving too. How are you going with it today?\""},
+{q:"She's struggling with menopause symptoms",f:"Hot flushes are not a thermostat debate. She wins.",mean:"Poor sleep, hot flushes, mood changes and brain fog are real and hard. She may not feel like herself.",do:["Keep the house and bedroom cool.","Take more of the load, especially on bad-sleep days.","Encourage her to see a GP who knows the area, and offer to go with her."],dont:["Joke about it with others.","Take sudden irritation personally."],ask:"\"What's been the hardest part lately? What would help most?\""},
+{q:"She's stressed about money",f:"Don't explain compound interest. Not now.",mean:"Money worry often feels like insecurity about the future and the family.",do:["Listen first, then sit down together and look at the numbers.","Make a simple plan together.","Take the lead on one practical step."],dont:["Brush it off.","Blame her spending."],ask:"\"What worries you most? Let's work it out together.\""},
+{q:"She's had a hard day with the kids",f:"She has been the referee, the chef and the cleaner for 11 hours. Tag in.",mean:"She's touched-out and talked-out. She needs a break and a bit of quiet.",do:["Take the kids as soon as you walk in.","Run dinner, bath and bedtime.","Give her real time alone. Not \"watch them while I check my phone\"."],dont:["Ask \"What did you do all day?\"","Walk in and head straight for the couch."],ask:"\"Go and have a bath or a walk. I've got the kids. What do you need?\""},
+{q:"Her period is really painful",f:"Hot water bottle. Chocolate. Quiet. You are a butler now.",mean:"Period pain can be severe and draining. It isn't something to push through.",do:["Bring a heat pack, pain relief and her comfort food.","Take her jobs for the day.","If the pain is severe every month, encourage her to see a doctor. It can be a sign of something treatable."],dont:["Say \"Is it really that bad?\"","Blame her mood on it out loud."],ask:"\"What helps most when it's like this?\""}
+];
+const FILE_SECTIONS=[["fav","Favourites"],["sizes","Sizes"],["people","People who matter"],["stress","What stresses her"],["comfort","What comforts her"],["dreams","Hopes and dreams"],["wish","Things she's mentioned wanting"]];
+const STAGES=["Newlyweds","Expecting","Babies and little kids","School-age kids","Teenagers","Empty nest","Perimenopause or menopause","Grief or a hard season"];
+const PHASES=[
+{n:"Period",tip:"Energy is often low and pain can be real. Take jobs off her plate, have heat packs and comfort food ready, and let her rest without guilt."},
+{n:"After her period",tip:"Energy often lifts. A good week for a date, a new plan or something active together."},
+{n:"Mid-cycle",tip:"Many women feel most social and confident around now. Compliments and time together tend to land well."},
+{n:"Before her period",tip:"Patience up, fixing down. She may feel more tired, tender or irritable. Handle more of the evening and don't take sharp moments personally."}
+];
+const CHECKIN=["What's something that went well for you this week?","What was hard this week?","What's one thing I could do this week to make your life easier?","Is anything coming up that I should know about or help with?","What can we pray about together?"];
+
+/* ---------- state ---------- */
+const KEY="cherish.v1";
+let S;
+const blank=()=>({setup:false,her:"",me:"",anniv:"",bday:"",stage:"",love:"words",file:{},dates:[],log:{},missed:[],cycle:{start:"",len:28},checkins:[],tr:"straight"});
+try{S=JSON.parse(localStorage.getItem(KEY))||blank()}catch(e){S=blank()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let view={sub:null,arg:null,trTab:"phrases",q:"",step:0,timer:null,ends:0};
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parse=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const dayNo=()=>Math.floor((today()-new Date(2026,0,1))/864e5);
+const her=()=>esc(S.her||"her");
+const fmt=d=>d.toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"});
+const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),1800)};
+const uid=()=>Math.random().toString(36).slice(2,9);
+function nextOcc(s,yearly){if(!s)return null;const d=parse(s),t=today();if(!yearly)return d<t?null:d;const n=new Date(t.getFullYear(),d.getMonth(),d.getDate());if(n<t)n.setFullYear(t.getFullYear()+1);return n}
+function allDates(){
+  const a=[];
+  if(S.bday)a.push({id:"bday",name:(S.her||"Her")+"'s birthday",date:S.bday,yearly:true,fixed:true});
+  if(S.anniv)a.push({id:"anniv",name:"Our anniversary",date:S.anniv,yearly:true,fixed:true});
+  return a.concat(S.dates).map(x=>({...x,next:nextOcc(x.date,x.yearly)})).filter(x=>x.next).sort((p,q)=>p.next-q.next);
+}
+const daysTo=d=>Math.round((d-today())/864e5);
+const needBackup=()=>{const n=FILE_SECTIONS.reduce((t,[k])=>t+((S.file[k]||[]).length),0)+S.dates.length+S.checkins.length;return n>=5&&(!S.backup||daysTo(parse(S.backup))<-30)};
+const inDays=n=>n===0?"Today":n===1?"Tomorrow":"In "+n+" days";
+
+function todaysAction(){
+  const key=ymd(today()),off=(S.log[key]&&S.log[key].off)||0;
+  const all=ACTIONS.map((a,i)=>({i,l:a[0],t:a[1],s:a[2]})).filter(a=>!S.missed.includes(a.i)&&(!a.s||a.s===S.stage));
+  const season=all.filter(a=>a.s);
+  if(season.length&&dayNo()%3===0)return season[(Math.floor(dayNo()/3)+off)%season.length];
+  const pool=all.filter(a=>!a.s);
+  const pref=pool.filter(a=>a.l===S.love),other=pool.filter(a=>a.l!==S.love);
+  const d=dayNo()+off*7;
+  const list=(d%5<3&&pref.length)?pref:other.length?other:pool;
+  return list[((d%list.length)+list.length)%list.length];
+}
+function phase(){
+  if(!S.cycle.start)return null;
+  const len=+S.cycle.len||28,day=(((daysTo(parse(S.cycle.start))*-1)%len)+len)%len+1;
+  const i=day<=5?0:day<len/2-1?1:day<=len/2+1?2:3;
+  return{day,len,i,...PHASES[i]};
+}
+
+/* ---------- views ---------- */
+const V={};
+V.setup=()=>`<div class="top"><div><small>Welcome</small><h1>Let's get to know her</h1></div></div>
+<p class="hint">Everything you enter stays on this phone. Nothing is sent anywhere.</p>
+<form id="setupF" class="card">
+<label for="s-her">Her first name</label><input id="s-her" required value="${esc(S.her)}" autocomplete="off">
+<label for="s-me">Your first name</label><input id="s-me" value="${esc(S.me)}" autocomplete="off">
+<label for="s-bday">Her birthday</label><input id="s-bday" type="date" value="${esc(S.bday)}">
+<label for="s-anniv">Your wedding anniversary</label><input id="s-anniv" type="date" value="${esc(S.anniv)}">
+<label for="s-stage">Season of life</label><select id="s-stage"><option value="">Choose one</option>${STAGES.map(s=>`<option ${S.stage===s?"selected":""}>${s}</option>`).join("")}</select>
+<label for="s-love">My best guess: she feels most loved through…</label><select id="s-love">${Object.entries(LANGS).map(([k,v])=>`<option value="${k}" ${S.love===k?"selected":""}>${v}</option>`).join("")}</select>
+<p class="hint">Not sure? Guess, then ask her. That conversation is worth having.</p>
+<div class="row" style="margin-top:16px"><button class="btn pri" type="submit">${S.setup?"Save":"Start"}</button>${S.setup?`<a class="btn" href="#more">Cancel</a>`:""}</div>
+</form>`;
+
+V.today=()=>{
+  const key=ymd(today()),lg=S.log[key]||{},a=todaysAction(),pr=PRAYERS[dayNo()%PRAYERS.length].replace("{her}",her());
+  const up=allDates().filter(x=>daysTo(x.next)<=14),ph=phase();
+  const liked=Object.values(S.log).filter(x=>x.fb==="liked").length;
+  const hello=new Date().getHours()<12?"Good morning":new Date().getHours()<17?"Good afternoon":"Good evening";
+  return `<div class="top"><div><small>${fmt(new Date())}</small><h1>${hello}${S.me?", "+esc(S.me):""}</h1></div></div>
+<section class="card hero ${lg.done?"":""}">
+<svg class="bg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-8-5-8-11.5A4.5 4.5 0 0 1 12 6a4.5 4.5 0 0 1 8 3.5C20 16 12 21 12 21z"/></svg>
+<div class="lbl">One small thing for ${her()} today · ${LANGS[a.l]}</div>
+<h2 class="${lg.done?"done":""}">${esc(a.t)}</h2>
+${!lg.done?`<div class="row"><button class="btn pri" data-a="done" data-i="${a.i}">Done it</button><button class="btn lite" data-a="shuffle">Not today, another</button></div>`
+:!lg.fb?`<p>Nice work. How did it land?</p><div class="row"><button class="btn pri" data-a="fb" data-v="liked">She liked it</button><button class="btn ghost" data-a="fb" data-v="missed">Missed the mark</button></div>`
+:`<p>${lg.fb==="liked"?"Noted. More like this.":"Good to know. We'll show fewer like that."}</p>`}
+</section>
+<section class="card"><div class="lbl">Pray for her</div><p style="font-size:18px;font-family:Fraunces,serif">${pr}</p></section>
+${ph?`<section class="card"><div class="row" style="justify-content:space-between"><div class="lbl">Her cycle · day ${ph.day} of ${ph.len}</div><span class="pill">${ph.n}</span></div>
+<div class="phase">${PHASES.map((_,i)=>`<span class="${i===ph.i?"on":""}"></span>`).join("")}</div><p>${ph.tip}</p><p class="hint">Every woman is different. Ask her what actually helps.</p></section>`:""}
+<section class="card"><div class="row" style="justify-content:space-between"><div class="lbl">Coming up in the next fortnight</div><a href="#dates" class="hint">All dates</a></div>
+${up.length?`<ul class="list">${up.map(x=>`<li><span>${esc(x.name)}${x.hard?' <span class="pill">Go gently</span>':""}</span><strong style="white-space:nowrap">${inDays(daysTo(x.next))}</strong></li>`).join("")}</ul>`:`<p class="hint">Nothing in the next two weeks.</p>`}</section>
+${needBackup()?`<section class="card row" style="justify-content:space-between"><span>${S.backup?"It's been a while since your last backup.":"Keep her file safe: make a backup."}</span><button class="btn sm" data-a="sub" data-v="install" data-go="more">Back up</button></section>`:""}
+<section class="card row" style="justify-content:space-between"><span><strong>${liked}</strong> ${liked===1?"thing":"things"} she liked so far</span><a class="btn sm" href="#translator">Need help now?</a></section>`;
+};
+
+V.her=()=>{
+  const total=FILE_SECTIONS.reduce((n,[k])=>n+((S.file[k]||[]).length),0);
+  return `<div class="top"><div><small>${total} notes kept</small><h1>${her()}'s file</h1></div></div>
+<p class="hint">When she mentions something in passing, tap + and save it before you forget.</p>
+${FILE_SECTIONS.map(([k,t])=>{const it=S.file[k]||[];return `<section class="card"><div class="row" style="justify-content:space-between"><h3>${t}</h3><button class="btn sm" data-a="cap" data-s="${k}">Add</button></div>
+${it.length?`<ul class="list">${it.map(x=>`<li><span>${esc(x.t)}<br><span class="hint">${fmt(parse(x.d))}</span></span><button class="x" aria-label="Remove" data-a="delf" data-s="${k}" data-id="${x.id}">×</button></li>`).join("")}</ul>`:`<p class="hint">Nothing yet.</p>`}</section>`}).join("")}`;
+};
+
+function entryView(e){
+  return `<button class="back" data-a="trback">‹ Translator</button>
+<h1 style="margin:6px 0 10px">${esc(e.q)}</h1>
+${S.tr==="funny"?`<p class="quip">${esc(e.f)}</p>`:""}
+<div class="card sec"><h4>What it might mean</h4><p>${esc(e.mean)}</p>
+<h4>Do</h4><ul>${e.do.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+<h4>Don't</h4><ul>${e.dont.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+<div class="ask"><strong>Gently ask her</strong><p>${esc(e.ask)}</p></div></div>
+<p class="hint">These are common patterns, not rules. Ask ${her()} whether this one is true for her.</p>`;
+}
+V.translator=()=>{
+  if(view.sub==="entry"){const src=view.arg[0]==="p"?PHRASES:SITUATIONS;return entryView(src[view.arg[1]])}
+  const q=view.q.toLowerCase(),src=view.trTab==="phrases"?PHRASES:SITUATIONS,pre=view.trTab==="phrases"?"p":"s";
+  const items=src.map((e,i)=>({e,i})).filter(({e})=>!q||(e.q+e.mean+e.f).toLowerCase().includes(q));
+  return `<div class="top"><div><small>What she says, what she needs</small><h1>Wife translator</h1></div></div>
+<div class="seg" style="margin-bottom:10px"><button data-a="trmode" data-v="straight" class="${S.tr!=="funny"?"on":""}">Straight</button><button data-a="trmode" data-v="funny" class="${S.tr==="funny"?"on":""}">With a smile</button></div>
+<div class="seg"><button data-a="trtab" data-v="phrases" class="${view.trTab==="phrases"?"on":""}">Things she says</button><button data-a="trtab" data-v="situations" class="${view.trTab==="situations"?"on":""}">Situations</button></div>
+<input id="trq" type="search" placeholder="Search" value="${esc(view.q)}" style="margin:12px 0 0" aria-label="Search translator">
+<div id="trlist">${items.map(({e,i})=>`<button class="card entry" data-a="open" data-k="${pre}" data-i="${i}"><h3>${esc(e.q)}</h3>${S.tr==="funny"?`<p class="quip">${esc(e.f)}</p>`:`<p class="hint">${esc(e.mean)}</p>`}</button>`).join("")||`<p class="hint">No matches.</p>`}</div>`;
+};
+
+V.dates=()=>{
+  const ds=allDates(),gifts=(S.file.wish||[]).slice(-4).reverse();
+  return `<div class="top"><div><small>Never forget the ones that matter</small><h1>Dates</h1></div><button class="btn sm" data-a="adddate">Add</button></div>
+<section class="card">${ds.length?`<ul class="list">${ds.map(x=>`<li><span><strong>${esc(x.name)}</strong>${x.hard?' <span class="pill">Go gently</span>':""}<br><span class="hint">${fmt(x.next)} · ${inDays(daysTo(x.next))}</span></span>${x.fixed?"":`<button class="x" aria-label="Remove" data-a="deld" data-id="${x.id}">×</button>`}</li>`).join("")}</ul>`:`<p class="hint">Add her birthday and your anniversary in setup, or add a date here.</p>`}</section>
+<section class="card"><h3>Gift ideas from her file</h3>${gifts.length?`<ul class="list">${gifts.map(x=>`<li>${esc(x.t)}</li>`).join("")}</ul>`:`<p class="hint">When she mentions something she'd like, save it under "Things she's mentioned wanting".</p>`}</section>
+<section class="card"><h3>Remember the hard days too</h3><p class="hint">The anniversary of a loss, a parent's passing, a miscarriage. Add them and mark "go gently" so you're ready.</p></section>`;
+};
+
+const MORE=[["listen","Fix it or listen?","The one question that changes most conversations"],["pause","Pause and repair","Cool-down timer, apology builder, coming back together"],["checkin","Weekly check-in","A 10-minute guided talk for the two of you"],["cycle","Cycle support","Know her season of the month and how to help"],["install","Install and back up","Put Cherish on your home screen and keep a safe copy"],["setup","Her details and settings","Names, dates, season of life, your data"]];
+V.more=()=>{
+  if(view.sub&&SUB[view.sub])return `<button class="back" data-a="moreback">‹ More</button>`+SUB[view.sub]();
+  return `<div class="top"><div><small>Tools for the moments that matter</small><h1>More</h1></div></div>
+${MORE.map(([k,t,d])=>`<button class="card entry" data-a="sub" data-v="${k}"><h3>${t}</h3><p class="hint">${d}</p></button>`).join("")}
+<p class="hint" style="text-align:center;margin-top:20px">Cherish prototype · data stays on this device</p>`;
+};
+const SUB={};
+SUB.listen=()=>`<h1 style="margin:6px 0 12px">Fix it or listen?</h1>
+<div class="card sec"><p>When she brings you a problem, most men jump to solutions. Often she wants to be heard first. So ask:</p>
+<div class="ask"><p style="font-size:19px;font-family:Fraunces,serif;margin:0">"Do you want me to help fix this, or do you just need me to listen?"</p></div>
+<h4>If she says "listen"</h4><ul><li>Put the phone down and face her.</li><li>Nod, and say things like "That sounds really hard."</li><li>Ask "What else?" until she's finished.</li><li>Name the feeling: "You sound exhausted," or "That was unfair."</li><li>Resist every urge to solve it. Really.</li></ul>
+<h4>If she says "fix"</h4><ul><li>Ask what she's already tried.</li><li>Offer one or two ideas, not ten.</li><li>Offer to do part of it yourself.</li></ul>
+<h4>If she says "both"</h4><ul><li>Listen first, fully. Then ask if she'd like ideas.</li></ul></div>
+<p class="hint">James 1:19: be quick to listen, slow to speak.</p>`;
+SUB.pause=()=>{
+  const left=view.ends?Math.max(0,Math.round((view.ends-Date.now())/1000)):1200;
+  return `<h1 style="margin:6px 0 12px">Pause and repair</h1>
+<section class="card"><h3>1. Pause</h3><p class="hint">If voices are rising, tell her: "I want to get this right. Can I take 20 minutes and come back?" Then actually come back.</p>
+<div class="big" id="clock">${Math.floor(left/60)}:${pad(left%60)}</div>
+<div class="row" style="justify-content:center">${view.ends?`<button class="btn" data-a="stop">Stop</button>`:`<button class="btn pri" data-a="start">Start 20-minute pause</button>`}</div>
+<p style="font-family:Fraunces,serif;font-size:17px;margin-top:14px">Lord, calm my heart. Show me my part in this, not just hers. Help me love ${her()} well when I go back.</p></section>
+<section class="card"><h3>2. Build your apology</h3>
+<label for="ap1">I'm sorry I…</label><input id="ap1" placeholder="raised my voice when you were telling me about your day">
+<label for="ap2">I can see it made you feel…</label><input id="ap2" placeholder="dismissed and alone">
+<label for="ap3">Next time I'll…</label><input id="ap3" placeholder="put my phone down and listen first">
+<p class="hint" id="apwarn"></p>
+<div class="ask" id="apout" hidden></div>
+<div class="row" style="margin-top:12px"><button class="btn pri" data-a="apbuild">Put it together</button><button class="btn" data-a="apcopy" id="apcopy" hidden>Copy</button></div>
+<p class="hint">Say it in person if you can. No "but", no "if you felt". Own it.</p></section>
+<section class="card"><h3>3. Come back together</h3><ul style="padding-left:20px;margin:0"><li>Start with your part, not hers.</li><li>Ask: "What was that like for you?" and listen.</li><li>Agree on one thing you'll both do differently.</li><li>Pray together, and hug it out.</li></ul></section>`;
+};
+SUB.checkin=()=>{
+  const st=view.step;
+  if(st>=CHECKIN.length)return `<h1 style="margin:6px 0 12px">Well done</h1><div class="card"><p>Check-in saved. Doing this every week is one of the best habits a marriage can have.</p><div class="row"><button class="btn pri" data-a="ciagain">Back to start</button></div></div>${pastCheckins()}`;
+  return `<h1 style="margin:6px 0 4px">Weekly check-in</h1><p class="hint">Sit together, phones away. Ask each question, then jot down what she says.</p>
+<section class="card"><div class="lbl">Question ${st+1} of ${CHECKIN.length}</div><h2 style="margin:8px 0 12px">${CHECKIN[st]}</h2>
+<label for="cia">Her answer (optional)</label><textarea id="cia">${esc((view.ci||[])[st]||"")}</textarea>
+<div class="row" style="margin-top:12px">${st>0?`<button class="btn" data-a="ciprev">Back</button>`:""}<button class="btn pri" data-a="cinext">${st===CHECKIN.length-1?"Finish":"Next"}</button></div></section>${pastCheckins()}`;
+};
+function pastCheckins(){if(!S.checkins.length)return "";return `<section class="card"><h3>Past check-ins</h3><ul class="list">${S.checkins.slice(-6).reverse().map(c=>`<li style="display:block"><strong>${fmt(parse(c.d))}</strong>${c.a.map((x,i)=>x?`<p class="hint"><b>${esc(CHECKIN[i])}</b><br>${esc(x)}</p>`:"").join("")}</li>`).join("")}</ul></section>`}
+SUB.cycle=()=>{
+  const ph=phase();
+  return `<h1 style="margin:6px 0 12px">Cycle support</h1>
+<section class="card"><label for="cy1">First day of her last period</label><input id="cy1" type="date" value="${esc(S.cycle.start)}">
+<label for="cy2">Usual cycle length (days)</label><input id="cy2" type="number" min="20" max="40" value="${esc(S.cycle.len)}" inputmode="numeric">
+<div class="row" style="margin-top:12px"><button class="btn pri" data-a="cysave">Save</button>${S.cycle.start?`<button class="btn" data-a="cyclear">Clear</button>`:""}</div>
+<p class="hint">Stays on this phone only. When the companion app for her arrives, she'll be able to log and share this herself.</p></section>
+${ph?`<section class="card"><div class="row" style="justify-content:space-between"><h3>Day ${ph.day}</h3><span class="pill">${ph.n}</span></div><div class="phase">${PHASES.map((_,i)=>`<span class="${i===ph.i?"on":""}"></span>`).join("")}</div><p>${ph.tip}</p></section>`:""}
+<section class="card sec"><h3>Through the month</h3>${PHASES.map(p=>`<h4>${p.n}</h4><p>${p.tip}</p>`).join("")}<p class="hint">These are broad patterns. The best guide is asking ${her()} what helps her.</p></section>`;
+};
+SUB.setup=()=>V.setup()+`<section class="card"><h3>Your data</h3><p class="hint">Everything is stored on this device only. Make a backup before you change phones. Clearing can't be undone.</p><div class="row"><button class="btn" data-a="sub" data-v="install">Back up or restore</button><button class="btn" data-a="wipe">Clear all data</button></div></section>`;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const installed=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+let installEvt=null;
+SUB.install=()=>{
+  const last=S.backup?fmt(parse(S.backup)):"never";
+  return `<h1 style="margin:6px 0 12px">Install and back up</h1>
+<section class="card"><h3>Put Cherish on your home screen</h3>
+${installed()?`<p>Cherish is installed. It opens like any other app and works without internet.</p>`
+:installEvt?`<p>Install it and it opens like any other app, even with no internet.</p><button class="btn pri" data-a="installnow">Install Cherish</button>`
+:isIOS?`<ol class="steps"><li>Open this page in <strong>Safari</strong>.</li><li>Tap the <strong>Share</strong> button (the square with an arrow).</li><li>Scroll down and tap <strong>Add to Home Screen</strong>.</li><li>Tap <strong>Add</strong>. Then open Cherish from your home screen.</li></ol><p class="hint">Use the home screen icon from then on. Safari and the installed app keep separate data.</p>`
+:`<ol class="steps"><li>Open this page in <strong>Chrome</strong>.</li><li>Tap the <strong>⋮</strong> menu.</li><li>Tap <strong>Add to Home screen</strong> or <strong>Install app</strong>.</li></ol>`}
+</section>
+<section class="card"><h3>Back up your data</h3>
+<p class="hint">Her file, dates and check-ins live only on this phone. If the phone is lost or the app is deleted, they're gone. A backup is a small file you can keep in iCloud Drive, Google Drive or email to yourself.</p>
+<p>Last backup: <strong>${last}</strong></p>
+<div class="row"><button class="btn pri" data-a="backup">Save backup file</button><button class="btn" data-a="backupcopy">Copy as text</button></div></section>
+<section class="card"><h3>Restore from a backup</h3>
+<p class="hint">This replaces everything currently in the app with the backup.</p>
+<label for="restoreF" class="btn" style="display:inline-flex;margin:0">Choose backup file</label><input id="restoreF" type="file" accept=".json,application/json" hidden>
+</section>`;
+};
+const backupText=()=>JSON.stringify({app:"cherish",v:1,saved:new Date().toISOString(),data:S},null,1);
+function restoreFrom(txt){
+  try{const o=JSON.parse(txt),d=o&&o.app==="cherish"?o.data:o;if(!d||typeof d!=="object"||!("setup" in d))throw 0;
+    openSheet(`<h2>Restore this backup?</h2><p>It's for ${esc(d.her||"your wife")}${o.saved?`, saved ${esc(new Date(o.saved).toLocaleDateString("en-AU"))}`:""}. Everything in the app now will be replaced.</p><div class="row"><button class="btn pri" data-a="restoreyes">Restore</button><button class="btn" data-a="close">Cancel</button></div>`);
+    restoreFrom.pending=d}catch(e){toast("That doesn't look like a Cherish backup")}
+}
+
+/* ---------- render ---------- */
+function route(){
+  const h=(location.hash||"#today").slice(1);
+  return ["today","her","translator","dates","more"].includes(h)?h:"today";
+}
+function render(){
+  const app=$("#app");
+  if(!S.setup){app.innerHTML=V.setup();$("#tabs").hidden=true;$("#fab").hidden=true;return}
+  const cap=location.hash==="#capture";
+  if(cap)history.replaceState(null,"","#today");
+  const r=route();
+  app.innerHTML=V[r]();
+  if(cap)capSheet();
+  $("#tabs").hidden=false;$("#fab").hidden=false;
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.t===r));
+  const q=$("#trq");if(q)q.addEventListener("input",()=>{view.q=q.value;const pos=q.selectionStart;render();const n=$("#trq");n.focus();n.setSelectionRange(pos,pos)});
+}
+function openSheet(html){$("#pane").innerHTML=html;$("#sheet").classList.add("open");const f=$("#pane input,#pane textarea");if(f)setTimeout(()=>f.focus(),50)}
+function closeSheet(){$("#sheet").classList.remove("open")}
+function capSheet(sec){
+  openSheet(`<h2>Save something about ${her()}</h2><p class="hint">"I love that scarf." "Her friend Jess is having a hard time." Get it down now.</p>
+<form id="capF"><label for="capT">What did she say or what did you notice?</label><textarea id="capT" required></textarea>
+<label for="capS">Where does it go?</label><select id="capS">${FILE_SECTIONS.map(([k,t])=>`<option value="${k}" ${k===(sec||"wish")?"selected":""}>${t}</option>`).join("")}</select>
+<div class="row" style="margin-top:14px"><button class="btn pri" type="submit">Save</button><button class="btn" type="button" data-a="close">Cancel</button></div></form>`);
+}
+function dateSheet(){
+  openSheet(`<h2>Add a date</h2><form id="dateF"><label for="dn">What is it?</label><input id="dn" required placeholder="Her mum's birthday">
+<label for="dd">Date</label><input id="dd" type="date" required>
+<label style="display:flex;gap:10px;align-items:center;font-weight:500"><input type="checkbox" id="dy" checked style="width:22px;min-height:22px"> Repeats every year</label>
+<label style="display:flex;gap:10px;align-items:center;font-weight:500"><input type="checkbox" id="dh" style="width:22px;min-height:22px"> A hard day, go gently</label>
+<div class="row" style="margin-top:14px"><button class="btn pri" type="submit">Add</button><button class="btn" type="button" data-a="close">Cancel</button></div></form>`);
+}
+function tick(){
+  const c=$("#clock");if(!view.ends){clearInterval(view.timer);return}
+  const left=Math.max(0,Math.round((view.ends-Date.now())/1000));
+  if(c)c.textContent=Math.floor(left/60)+":"+pad(left%60);
+  if(left===0){clearInterval(view.timer);view.ends=0;toast("Time's up. Go back gently.");if(view.sub==="pause")render()}
+}
+
+/* ---------- events ---------- */
+document.addEventListener("submit",e=>{
+  e.preventDefault();const id=e.target.id;
+  if(id==="setupF"){Object.assign(S,{her:$("#s-her").value.trim(),me:$("#s-me").value.trim(),bday:$("#s-bday").value,anniv:$("#s-anniv").value,stage:$("#s-stage").value,love:$("#s-love").value});
+    const first=!S.setup;S.setup=true;save();view.sub=null;if(first){location.hash="#today"}else{location.hash="#more";toast("Saved")}render()}
+  if(id==="capF"){const t=$("#capT").value.trim(),s=$("#capS").value;if(!t)return;(S.file[s]=S.file[s]||[]).push({id:uid(),t,d:ymd(new Date())});save();closeSheet();toast("Saved to her file");render()}
+  if(id==="dateF"){S.dates.push({id:uid(),name:$("#dn").value.trim(),date:$("#dd").value,yearly:$("#dy").checked,hard:$("#dh").checked});save();closeSheet();toast("Date added");render()}
+});
+document.addEventListener("click",e=>{
+  if(e.target.id==="sheet"){closeSheet();return}
+  const b=e.target.closest("[data-a]");if(!b)return;
+  const a=b.dataset.a,key=ymd(today());S.log[key]=S.log[key]||{};
+  const L=S.log[key];
+  ({
+    done(){L.done=true;L.i=+b.dataset.i;save();render()},
+    shuffle(){L.off=(L.off||0)+1;save();render()},
+    fb(){L.fb=b.dataset.v;if(L.fb==="missed"&&!S.missed.includes(L.i))S.missed.push(L.i);save();render()},
+    cap(){capSheet(b.dataset.s)},
+    delf(){S.file[b.dataset.s]=S.file[b.dataset.s].filter(x=>x.id!==b.dataset.id);save();render()},
+    close(){closeSheet()},
+    trmode(){S.tr=b.dataset.v;save();render()},
+    trtab(){view.trTab=b.dataset.v;render()},
+    open(){view.sub="entry";view.arg=[b.dataset.k,+b.dataset.i];render();scrollTo(0,0)},
+    trback(){view.sub=null;render()},
+    adddate(){dateSheet()},
+    deld(){S.dates=S.dates.filter(x=>x.id!==b.dataset.id);save();render()},
+    sub(){view.sub=b.dataset.v;view.step=0;view.ci=[];if(b.dataset.go&&route()!==b.dataset.go){keepSub=true;location.hash="#"+b.dataset.go}else{render();scrollTo(0,0)}},
+    installnow(){if(!installEvt)return;installEvt.prompt();installEvt.userChoice.finally(()=>{installEvt=null;render()})},
+    backup(){const t=backupText(),blob=new Blob([t],{type:"application/json"}),u=URL.createObjectURL(blob),l=document.createElement("a");
+      l.href=u;l.download="cherish-backup-"+ymd(new Date())+".json";document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+      S.backup=ymd(new Date());save();toast("Backup saved");render()},
+    backupcopy(){try{navigator.clipboard.writeText(backupText()).then(()=>{S.backup=ymd(new Date());save();toast("Copied. Paste it into a note or email to yourself.");render()},()=>toast("Couldn't copy"))}catch(err){toast("Couldn't copy")}},
+    restoreyes(){const d=restoreFrom.pending;if(!d)return;S=Object.assign(blank(),d);save();closeSheet();view.sub=null;toast("Restored");location.hash="#today";render()},
+    update(){const w=reg&&reg.waiting;if(w)w.postMessage("skipWaiting")},
+    moreback(){view.sub=null;render()},
+    start(){view.ends=Date.now()+1200e3;clearInterval(view.timer);view.timer=setInterval(tick,1000);render()},
+    stop(){view.ends=0;clearInterval(view.timer);render()},
+    apbuild(){const v=["#ap1","#ap2","#ap3"].map(s=>$(s).value.trim());
+      const warn=v.some(x=>/\bbut\b|\bif you\b/i.test(x));$("#apwarn").textContent=warn?"Careful: \"but\" or \"if you\" can undo an apology. Try taking it out.":"";
+      if(!v[0]){toast("Start with what you did");return}
+      const txt=`${S.her?S.her+", ":""}I'm sorry I ${v[0]}.${v[1]?` I can see it made you feel ${v[1]}.`:""} That's on me.${v[2]?` Next time I'll ${v[2]}.`:""} Will you forgive me?`;
+      const o=$("#apout");o.hidden=false;o.innerHTML=`<p style="margin:0;font-family:Fraunces,serif;font-size:18px">${esc(txt)}</p>`;o.dataset.t=txt;$("#apcopy").hidden=false},
+    apcopy(){const t=$("#apout").dataset.t;try{navigator.clipboard.writeText(t).then(()=>toast("Copied"),()=>toast("Couldn't copy"))}catch(err){toast("Couldn't copy")}},
+    cinext(){view.ci=view.ci||[];view.ci[view.step]=$("#cia").value.trim();view.step++;if(view.step>=CHECKIN.length){S.checkins.push({d:ymd(new Date()),a:view.ci});save()}render()},
+    ciprev(){view.ci[view.step]=$("#cia").value.trim();view.step--;render()},
+    ciagain(){view.step=0;view.ci=[];render()},
+    cysave(){S.cycle={start:$("#cy1").value,len:Math.min(40,Math.max(20,+$("#cy2").value||28))};save();toast("Saved");render()},
+    cyclear(){S.cycle={start:"",len:28};save();render()},
+    wipe(){openSheet(`<h2>Clear everything?</h2><p>This removes her file, dates, check-ins and settings from this device. It can't be undone.</p><div class="row"><button class="btn pri" data-a="wipeyes">Yes, clear it all</button><button class="btn" data-a="close">Keep my data</button></div>`)},
+    wipeyes(){S=blank();save();closeSheet();view.sub=null;location.hash="#today";render()}
+  }[a]||(()=>{}))();
+});
+$("#fab").addEventListener("click",()=>capSheet());
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
+let keepSub=false,reg=null;
+addEventListener("hashchange",()=>{if(!keepSub)view.sub=null;keepSub=false;render();scrollTo(0,0)});
+document.addEventListener("change",e=>{if(e.target.id==="restoreF"&&e.target.files[0]){e.target.files[0].text().then(restoreFrom);e.target.value=""}});
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e;if(view.sub==="install")render()});
+addEventListener("appinstalled",()=>{installEvt=null;toast("Cherish is installed")});
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){
+  try{
+    navigator.serviceWorker.register("sw.js").then(r=>{reg=r;
+      const ask=()=>{if(!r.waiting||!navigator.serviceWorker.controller||$(".banner"))return;const d=document.createElement("div");d.className="banner";d.innerHTML=`<span>A new version of Cherish is ready.</span><button class="btn sm pri" data-a="update">Update</button>`;document.body.appendChild(d)};
+      ask();r.addEventListener("updatefound",()=>{const n=r.installing;n&&n.addEventListener("statechange",()=>{if(n.state==="installed")ask()})});
+    }).catch(()=>{});
+    const hadCtl=!!navigator.serviceWorker.controller;let reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(reloaded||!hadCtl)return;reloaded=true;location.reload()});
+  }catch(e){}
+}
+render();
+}
+</script>
+</body>
+</html>
