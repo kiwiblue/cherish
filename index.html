@@ -372,7 +372,7 @@ const KEY="cherish.v1";
 let S;
 const blank=()=>({setup:false,her:"",me:"",anniv:"",bday:"",stage:"",love:[],file:{},dates:[],log:{},missed:[],cycle:{start:"",len:28},checkins:[],tr:"straight",courses:{},load:{},loadx:[]});
 try{S=JSON.parse(localStorage.getItem(KEY))||blank()}catch(e){S=blank()}
-S.courses=S.courses||{};S.load=S.load||{};S.loadx=S.loadx||[];
+S.courses=S.courses||{};S.ci=S.ci||null;S.load=S.load||{};S.loadx=S.loadx||[];
 if(!Array.isArray(S.love))S.love=S.love?[S.love]:[];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let view={sub:null,arg:null,trTab:"phrases",q:"",step:0,timer:null,ends:0};
@@ -449,6 +449,7 @@ ${!lg.done?`<div class="row"><button class="btn pri" data-a="done" data-i="${a.i
 :!lg.fb?`<p>Nice work. How did it land?</p><div class="row"><button class="btn pri" data-a="fb" data-v="liked">She liked it</button><button class="btn ghost" data-a="fb" data-v="missed">Missed the mark</button></div>`
 :`<p>${lg.fb==="liked"?"Noted. More like this.":"Good to know. We'll show fewer like that."}</p>`}
 </section>
+${ciCard()}
 <section class="card"><div class="lbl">Pray for her</div><p style="font-size:18px;font-family:Fraunces,serif">${pr}</p></section>
 ${(()=>{const c=myCourses().find(x=>prog(x.id).done.length<x.lessons.length);if(!c)return "";const n=prog(c.id).done.length;
 return `<section class="card"><div class="lbl">Your season · ${esc(S.stage)}</div><h3 style="margin:6px 0 4px">${c.name}</h3><p class="hint">${n?`Next: ${c.lessons[c.lessons.findIndex((_,i)=>!prog(c.id).done.includes(i))].t}`:c.blurb}</p><button class="btn sm pri" data-a="course" data-c="${c.id}" data-go="more">${n?"Continue":"Start"} · ${n} of ${c.lessons.length}</button></section>`})()}
@@ -533,13 +534,55 @@ SUB.pause=()=>{
 <p class="hint">Say it in person if you can. No "but", no "if you felt". Own it.</p></section>
 <section class="card"><h3>3. Come back together</h3><ul style="padding-left:20px;margin:0"><li>Start with your part, not hers.</li><li>Ask: "What was that like for you?" and listen.</li><li>Agree on one thing you'll both do differently.</li><li>Pray together, and hug it out.</li></ul></section>`;
 };
+const DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const time12=t=>{const[h,m]=t.split(":").map(Number);return (h%12||12)+(m?":"+pad(m):"")+(h<12?" am":" pm")};
+function ciState(){
+  if(!S.ci)return null;
+  const t=today(),back=(t.getDay()-S.ci.day+7)%7,D=new Date(t);D.setDate(t.getDate()-back);
+  const before=new Date(D);before.setDate(D.getDate()-1);
+  const done=S.checkins.some(c=>parse(c.d)>=before)||S.ci.skip===ymd(D);
+  if(back===6&&!S.checkins.some(c=>daysTo(parse(c.d))>-2))return{kind:"tomorrow"};
+  if(done)return null;
+  if(back===0)return{kind:"today"};
+  if(back<=3)return{kind:"late",D};
+  return null;
+}
+function ciCard(){
+  const st=ciState();if(!st)return "";
+  const when=`${DAYS[S.ci.day]} at ${time12(S.ci.time)}`;
+  if(st.kind==="tomorrow")return `<section class="card"><div class="lbl">Weekly check-in</div><h3 style="margin:6px 0 4px">Tomorrow: ${esc(when)}</h3><p class="hint">Let ${her()} know today so she can plan for it. Sort the kids and dinner so you both have 15 quiet minutes.</p></section>`;
+  if(st.kind==="today")return `<section class="card hero" style="padding:18px"><div class="lbl">Weekly check-in</div><h2 style="margin:6px 0 10px">Tonight at ${time12(S.ci.time)}</h2><p style="margin:0 0 12px">Ten minutes, phones away, just the two of you.</p><div class="row"><button class="btn pri" data-a="sub" data-v="checkin" data-go="more">Start check-in</button><button class="btn lite" data-a="ciskip">Not this week</button></div></section>`;
+  return `<section class="card"><div class="lbl">Weekly check-in</div><h3 style="margin:6px 0 4px">You missed ${DAYS[S.ci.day]}'s check-in</h3><p class="hint">It's not too late. Ask ${her()} for ten minutes tonight.</p><div class="row"><button class="btn sm pri" data-a="sub" data-v="checkin" data-go="more">Start now</button><button class="btn sm" data-a="ciskip">Skip this week</button></div></section>`;
+}
+function ciSettings(){
+  const c=S.ci||{day:0,time:"19:30"};
+  return `<section class="card" id="cirem"><h3>Weekly reminder</h3>
+${S.ci?`<p>Your check-in is <strong>${DAYS[S.ci.day]} at ${time12(S.ci.time)}</strong>. Cherish reminds you the day before and on the day.</p>`:`<p class="hint">Pick a regular time. Cherish will remind you the day before and on the day.</p>`}
+<div class="row" style="flex-wrap:nowrap"><div style="flex:1.4"><label for="ciday">Day</label><select id="ciday">${DAYS.map((d,i)=>`<option value="${i}" ${c.day===i?"selected":""}>${d}</option>`).join("")}</select></div>
+<div style="flex:1"><label for="citime">Time</label><input id="citime" type="time" value="${esc(c.time)}"></div></div>
+<div class="row" style="margin-top:12px"><button class="btn pri" data-a="cisave">${S.ci?"Update":"Set reminder"}</button>${S.ci?`<button class="btn" data-a="cioff">Turn off</button>`:""}</div>
+${S.ci?`<div class="ask" style="margin-top:14px"><strong>Get an alert on your phone</strong><p class="hint" style="margin:4px 0 10px">Cherish can only remind you when it's open. To get an alert at check-in time, add it to your phone's calendar. It repeats every week.</p><button class="btn" data-a="cical">Add to my calendar</button></div>`:""}</section>`;
+}
+function icsText(){
+  const t=today(),back=(S.ci.day-t.getDay()+7)%7,d=new Date(t);d.setDate(t.getDate()+back);
+  const[h,m]=S.ci.time.split(":").map(Number);
+  const f=x=>x.getFullYear()+pad(x.getMonth()+1)+pad(x.getDate());
+  const now=new Date(),stamp=now.getUTCFullYear()+pad(now.getUTCMonth()+1)+pad(now.getUTCDate())+"T"+pad(now.getUTCHours())+pad(now.getUTCMinutes())+"00Z";
+  const by=["SU","MO","TU","WE","TH","FR","SA"][S.ci.day],who=(S.her||"my wife").replace(/[,;\\]/g," ");
+  return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Cherish//Weekly check-in//EN","BEGIN:VEVENT",
+    "UID:cherish-checkin-"+uid()+"@cherish","DTSTAMP:"+stamp,"DTSTART:"+f(d)+"T"+pad(h)+pad(m)+"00","DURATION:PT15M",
+    "RRULE:FREQ=WEEKLY;BYDAY="+by,"SUMMARY:Weekly check-in with "+who,
+    "DESCRIPTION:Phones away. Open Cherish > More > Weekly check-in.",
+    "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Weekly check-in with "+who,"TRIGGER:-PT30M","END:VALARM",
+    "END:VEVENT","END:VCALENDAR"].join("\r\n")+"\r\n";
+}
 SUB.checkin=()=>{
   const st=view.step;
-  if(st>=CHECKIN.length)return `<h1 style="margin:6px 0 12px">Well done</h1><div class="card"><p>Check-in saved. Doing this every week is one of the best habits a marriage can have.</p><div class="row"><button class="btn pri" data-a="ciagain">Back to start</button></div></div>${pastCheckins()}`;
-  return `<h1 style="margin:6px 0 4px">Weekly check-in</h1><p class="hint">Sit together, phones away. Ask each question, then jot down what she says.</p>
+  if(st>=CHECKIN.length)return `<h1 style="margin:6px 0 12px">Well done</h1><div class="card"><p>Check-in saved. Doing this every week is one of the best habits a marriage can have.</p><div class="row"><button class="btn pri" data-a="ciagain">Back to start</button></div></div>${ciSettings()}${pastCheckins()}`;
+  return `<h1 style="margin:6px 0 4px">Weekly check-in</h1><p class="hint">Sit together, phones away. Ask each question, then jot down what she says.</p>${!S.ci&&st===0?`<p><a href="#cirem" data-a="toci" class="hint" style="color:var(--coral);font-weight:600">Set a weekly reminder ↓</a></p>`:""}
 <section class="card"><div class="lbl">Question ${st+1} of ${CHECKIN.length}</div><h2 style="margin:8px 0 12px">${CHECKIN[st]}</h2>
 <label for="cia">Her answer (optional)</label><textarea id="cia">${esc((view.ci||[])[st]||"")}</textarea>
-<div class="row" style="margin-top:12px">${st>0?`<button class="btn" data-a="ciprev">Back</button>`:""}<button class="btn pri" data-a="cinext">${st===CHECKIN.length-1?"Finish":"Next"}</button></div></section>${pastCheckins()}`;
+<div class="row" style="margin-top:12px">${st>0?`<button class="btn" data-a="ciprev">Back</button>`:""}<button class="btn pri" data-a="cinext">${st===CHECKIN.length-1?"Finish":"Next"}</button></div></section>${ciSettings()}${pastCheckins()}`;
 };
 function pastCheckins(){if(!S.checkins.length)return "";return `<section class="card"><h3>Past check-ins</h3><ul class="list">${S.checkins.slice(-6).reverse().map(c=>`<li style="display:block"><strong>${fmt(parse(c.d))}</strong>${c.a.map((x,i)=>x?`<p class="hint"><b>${esc(CHECKIN[i])}</b><br>${esc(x)}</p>`:"").join("")}</li>`).join("")}</ul></section>`}
 SUB.cycle=()=>{
@@ -720,6 +763,11 @@ document.addEventListener("click",e=>{
       const txt=`${S.her?S.her+", ":""}I'm sorry I ${v[0]}.${v[1]?` I can see it made you feel ${v[1]}.`:""} That's on me.${v[2]?` Next time I'll ${v[2]}.`:""} Will you forgive me?`;
       const o=$("#apout");o.hidden=false;o.innerHTML=`<p style="margin:0;font-family:Fraunces,serif;font-size:18px">${esc(txt)}</p>`;o.dataset.t=txt;$("#apcopy").hidden=false},
     apcopy(){const t=$("#apout").dataset.t;try{navigator.clipboard.writeText(t).then(()=>toast("Copied"),()=>toast("Couldn't copy"))}catch(err){toast("Couldn't copy")}},
+    cisave(){const t=$("#citime").value||"19:30";S.ci={day:+$("#ciday").value,time:t};save();toast("Reminder set for "+DAYS[S.ci.day]+"s");const y=scrollY;render();scrollTo(0,y)},
+    cioff(){S.ci=null;save();toast("Reminder off");render()},
+    ciskip(){const st=ciState(),t=today(),back=(t.getDay()-S.ci.day+7)%7,D=new Date(t);D.setDate(t.getDate()-back);S.ci.skip=ymd(D);save();toast("Skipped this week");render()},
+    toci(){e.preventDefault();const el=$("#cirem");if(el)el.scrollIntoView({behavior:"smooth"})},
+    cical(){const blob=new Blob([icsText()],{type:"text/calendar"}),u=URL.createObjectURL(blob),l=document.createElement("a");l.href=u;l.download="cherish-weekly-check-in.ics";document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),10000);toast("Open the file to add it to your calendar")},
     cinext(){view.ci=view.ci||[];view.ci[view.step]=$("#cia").value.trim();view.step++;if(view.step>=CHECKIN.length){S.checkins.push({d:ymd(new Date()),a:view.ci});save()}render()},
     ciprev(){view.ci[view.step]=$("#cia").value.trim();view.step--;render()},
     ciagain(){view.step=0;view.ci=[];render()},
