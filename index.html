@@ -91,6 +91,13 @@ fieldset.chips legend{font-weight:600;font-size:15px;padding:0;margin-bottom:4px
 .chip input:checked+span{background:var(--coral);border-color:var(--coral);color:#fff}
 .chip input:checked+span::before{content:"✓";margin-right:6px}
 .chip input:focus-visible+span{outline:3px solid var(--coral);outline-offset:2px}
+.meter{height:6px;border-radius:3px;background:var(--soft);margin-top:10px;overflow:hidden}.meter span{display:block;height:100%;background:var(--coral)}
+.lessonrow{display:flex;gap:12px;align-items:center;background:none;border:0;padding:4px 0;min-height:44px;cursor:pointer}
+.num{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-weight:700;font-size:14px}.num.on{background:var(--coral);color:#fff}
+.checkrow{display:flex;gap:12px;align-items:flex-start;font-weight:500;margin:0;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}.checkrow:last-child{border-bottom:0}
+.checkrow input{width:22px;height:22px;min-height:22px;flex:none;margin:1px 0 0;accent-color:var(--coral)}
+.checkrow input:checked+span{text-decoration:line-through;color:var(--mute)}
+.lesson p{font-size:17px}
 .steps{margin:0;padding-left:22px}.steps li{margin:6px 0}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 </style>
@@ -288,12 +295,70 @@ const PHASES=[
 {n:"Before her period",tip:"Patience up, fixing down. She may feel more tired, tender or irritable. Handle more of the evening and don't take sharp moments personally."}
 ];
 const CHECKIN=["What's something that went well for you this week?","What was hard this week?","What's one thing I could do this week to make your life easier?","Is anything coming up that I should know about or help with?","What can we pray about together?"];
+const COURSES=[
+{id:"first",name:"The first years",stages:["Newlyweds"],blurb:"Set good patterns early, while they're easiest to build.",verse:"\"A man leaves his father and mother and is united to his wife, and they become one flesh.\" Genesis 2:24",
+lessons:[
+{t:"Leaving and cleaving",b:["Your marriage is now your first family. Your parents and siblings still matter, but she comes first.","In practice: decide things together first, then tell your families. If someone on your side criticises her or treats her as an outsider, you deal with it, not her.","She shouldn't ever have to compete with your mum, your mates or your old routines for your loyalty."],try:"Ask her if anything about your family makes her feel like an outsider, and handle it yourself.",ask:"\"Is there anything my family does that's hard for you?\""},
+{t:"Learn her, not women in general",b:["We all bring a picture of marriage from home: who cooks, who decides, how people fight and make up. Some of it is good. Some of it isn't hers.","She isn't your mum, and she isn't your mate's wife. Be a lifelong student of this one woman.","Use her file. The small things you learn now add up to knowing her deeply in twenty years."],try:"Add five things to her file this week.",ask:"\"What did your parents' marriage teach you that you'd like to keep, or leave behind?\""},
+{t:"Fighting fair from the start",b:["Every couple disagrees. What matters is how. The habits you form in the first few years tend to last.","Leave out contempt, eye-rolling, the silent treatment and bringing up the past. Take a pause when it's heating up, and always come back.","Repair quickly. A sincere \"I'm sorry, that was unkind\" within the hour is worth more than winning the point."],try:"Agree on a pause word together, so either of you can call a short break kindly.",ask:"\"When we disagree, what helps you feel safe with me?\""}],
+check:["Agree how you'll handle money together","Set up a weekly date or check-in","Plan holidays and Christmas fairly between both families","Find a church community together","Ask her how she feels most loved","Write down your shared hopes for the next five years"]},
+
+{id:"pregnancy",name:"Pregnancy",stages:["Expecting"],blurb:"What she's going through, and how to be a real partner in it.",verse:"\"For you created my inmost being; you knit me together in my mother's womb.\" Psalm 139:13",
+lessons:[
+{t:"What her body is doing",b:["The first trimester is often the hardest: nausea that can last all day, deep exhaustion and a strong sense of smell. Her body is building a placenta. She isn't being dramatic.","The middle months are often easier. The last months bring heartburn, poor sleep, aches, swelling and a body that's hard to move around in.","Every pregnancy is different. Ask, don't assume."],try:"Take over meals, especially cooking smells she can't face.",ask:"\"What's the hardest physical part for you right now?\""},
+{t:"Be there, not just around",b:["Go to the scans and key appointments if you possibly can. Learn the words the midwife uses. Read about each stage.","She may be excited, scared and unsure about her changing body, sometimes all in one day. Listen more than you reassure.","Tell her she's beautiful. Many women feel anything but during pregnancy."],try:"Put the next appointment in your calendar and arrange to be there.",ask:"\"What are you most excited about, and what are you most worried about?\""},
+{t:"Getting ready together",b:["In labour, she may not be able to speak up for herself. You can, if you know her wishes. Read her birth preferences together, and ask what she wants from you on the day.","Get the practical things done early: the car seat, the hospital bag, meals in the freezer, your leave from work.","Pray together for the birth and for your child."],try:"Read through her birth preferences with her this week.",ask:"\"In labour, what do you want me to do, and what should I never do?\""}],
+check:["Go to the scans and key appointments","Do an antenatal class together","Install the car seat","Pack the hospital bag with her","Freeze two weeks of meals","Plan your parental leave","Know the route and phone number for the birth suite"]},
+
+{id:"postpartum",name:"After the birth",stages:["Babies and little kids"],blurb:"Protect her recovery, share the nights and watch over her wellbeing.",verse:"\"Carry each other's burdens, and in this way you will fulfil the law of Christ.\" Galatians 6:2",
+lessons:[
+{t:"The fourth trimester",b:["Recovering from birth takes at least six weeks, whether it was a vaginal birth or a caesarean. She'll be bleeding, sore and short on sleep, and her hormones drop sharply in the first week.","The \"baby blues\" around days three to five are common: tears, mood swings and feeling overwhelmed. They usually pass within two weeks.","Your main job right now is to protect her rest and recovery."],try:"Be the gatekeeper for visitors: keep visits short, and ask people to bring food.",ask:"\"What do you need today so your body can rest?\""},
+{t:"Feeding and the long nights",b:["Feeding can be hard, painful and emotional, however she feeds. Back her choices, and get help from a midwife or lactation consultant early if it's a struggle.","Even if she's breastfeeding, you can do a lot: bring water and a snack at every feed, then do the burping, changing and settling.","Two exhausted people who share the load cope far better than one who carries it all."],try:"Tonight, you do the nappy and resettling after each night feed.",ask:"\"How is feeding really going for you?\""},
+{t:"Watching over her wellbeing",b:["Postnatal depression and anxiety are common and treatable. They are not a failure. Signs include low mood or worry that won't lift, not sleeping even when the baby sleeps, feeling hopeless, feeling disconnected from the baby, or frightening thoughts that won't go away.","If you notice these for more than two weeks, talk gently with her and help her see a GP. PANDA's helpline (1300 726 306) supports mums and dads.","If she talks about harming herself or the baby, call 000 straight away. Dads can get postnatal depression too, so look after yourself."],try:"Save PANDA's number, 1300 726 306, in your phone today.",ask:"\"How are you really feeling, apart from tired?\""}],
+check:["Take as much leave as you can","Be the visitor gatekeeper","Do every nappy change while you're home","Learn to settle the baby yourself","Go to her six-week check if she'd like you there","Save PANDA 1300 726 306 in your phone","Tell her every day that she's doing a great job"]},
+
+{id:"load",name:"The invisible load",stages:["Babies and little kids","School-age kids","Teenagers"],blurb:"See the jobs she carries in her head, and take some of them for good.",verse:"\"Each of you should use whatever gift you have received to serve others.\" 1 Peter 4:10",
+lessons:[
+{t:"Seeing the load",b:["Running a family takes far more than the visible jobs. It's the noticing, remembering and planning: the dentist booking, the present for a friend's party, the form due Friday, the shoes that no longer fit.","Often she carries most of it in her head, all the time. That's tiring in a way that's hard to see from the outside.","You can't take on what you can't see. So start by looking."],try:"Tomorrow, write down every job she does that you hadn't noticed before.",ask:"\"What's on your mind right now that I probably don't know about?\""},
+{t:"Owning, not helping",b:["\"Just tell me what to do\" sounds helpful, but it leaves her as the manager. She still has to notice, remember, plan and ask.","Owning a job means doing all of it: noticing it needs doing, planning it, doing it and following up. She never has to think about it again.","Start with two jobs, and do them well for a few months before adding more."],try:"Pick two jobs from this course's \"Jobs I own\" list and tell her they're yours now.",ask:"\"Which jobs would you love to never have to think about again?\""},
+{t:"Real rest for her",b:["Looking after the kids while she cleans the house isn't a break. She needs time that is truly hers.","God built rest into creation. Give her a regular, protected block of time each week: a morning out, a night with friends, a long walk.","Guard it like an important appointment, because it is one."],try:"Book her a regular weekly block of time off, and handle everything during it.",ask:"\"If you had three hours to yourself each week, what would you do with them?\""}],
+check:["Own meal planning and the shopping","Own the kids' doctor and dentist bookings","Own school notes, forms and payments","Own presents for kids' birthday parties","Notice when clothes and shoes are outgrown","Own the household bills","Own bin night and the recycling"]},
+
+{id:"loss",name:"Miscarriage and loss",stages:["Grief or a hard season"],blurb:"Grieve together, and keep showing up long after others move on.",verse:"\"The Lord is close to the brokenhearted and saves those who are crushed in spirit.\" Psalm 34:18",
+lessons:[
+{t:"A real loss",b:["Miscarriage is common, but that doesn't make it small. For many women it is the loss of a child and of a future they'd already begun to imagine.","It isn't her fault. Nothing she ate, lifted or did caused it.","Her body is recovering too: bleeding, sometimes a procedure, and hormones that can take weeks to settle."],try:"Call it what it is to her: \"our baby\". Don't avoid the subject.",ask:"\"What do you need from me this week?\""},
+{t:"Grieving together, differently",b:["Men often grieve by staying busy or fixing things. She may need to talk about it many times. Both are okay, but she needs to know you're grieving too.","People will say unhelpful things, like \"at least it was early\" or \"you can try again\". Protect her from those conversations where you can.","Share your own sadness with her, even briefly. It tells her she isn't alone in it."],try:"Tell her how you've been feeling about it, in a sentence or two.",ask:"\"Would it help to give the baby a name, or mark the day in some way?\""},
+{t:"The long road",b:["Grief comes back on certain days: the due date, the anniversary, a friend's pregnancy announcement, and often in a later pregnancy too.","Mark those days so you're ready to be gentle and present.","If the grief stays very heavy, a counsellor or a grief support service can really help. Offer to help find one."],try:"Add the due date and the date of the loss to Dates, marked as hard days.",ask:"\"Are there any days coming up that you're dreading?\""}],
+check:["Take some time off work","Let family and friends know, if she'd like you to","Take over meals and the house for a while","Add the hard dates to Cherish","Ask whether she'd like to name the baby or hold a memorial","Offer to go to follow-up appointments","Suggest a counsellor if the grief stays heavy"]},
+
+{id:"illness",name:"When she's unwell",stages:["Grief or a hard season"],blurb:"Carry the house, stand beside her at appointments, and look after yourself too.",verse:"\"Love is patient, love is kind… It always protects, always trusts, always hopes, always perseveres.\" 1 Corinthians 13:4,7",
+lessons:[
+{t:"Carrying the house",b:["Whether it's a bad flu or a long illness, she can't run her usual load, and she may feel guilty about that.","Take it all without fuss. Don't keep asking what needs doing. Look around, work it out, and do it.","Make the house a place where she can truly rest."],try:"List what she normally does in a week, and take it all on while she's unwell.",ask:"\"What's one thing you're worrying about while you're sick?\""},
+{t:"When it's long-term",b:["Chronic illness brings grief for what she can no longer do, symptoms other people can't see, and a lot of medical appointments.","Be her advocate. Go with her to appointments, write down questions beforehand and take notes during them.","Believe her about how she feels, even when she looks fine."],try:"Offer to come to her next appointment and take notes.",ask:"\"What do you wish people understood about how you feel?\""},
+{t:"Looking after yourself too",b:["Caring for someone you love over a long time is exhausting. You can't pour from an empty cup.","Let friends and your church help: meals, lifts, prayer. Keep your own friendships going and keep praying.","Make time simply to be her husband, not only her carer."],try:"Tell a trusted friend or your pastor what's going on.",ask:"\"Is there anyone you'd like me to ask for help?\""}],
+check:["Keep the house and meals running","Keep track of her medications and appointments","Keep visits and calls to her pace","Go to appointments with her","Ask friends or church for meals","Spend time just being with her, not only caring for her"]},
+
+{id:"menopause",name:"Perimenopause and menopause",stages:["Perimenopause or menopause"],blurb:"Understand what's changing, take it seriously, and walk through it together.",verse:"\"Husbands, love your wives, just as Christ loved the church and gave himself up for her.\" Ephesians 5:25",
+lessons:[
+{t:"What's happening",b:["Perimenopause is the lead-up to menopause. It often starts in a woman's forties, sometimes earlier, and can last several years. Menopause itself is when she's gone twelve months without a period.","Common symptoms include hot flushes, night sweats, poor sleep, anxiety, low mood, irritability, brain fog, joint aches, lower libido and irregular periods.","Many women don't realise at first that these changes are perimenopause. Understanding it is a relief for both of you."],try:"Read one reliable guide, such as the patient information from Jean Hailes or the Australasian Menopause Society.",ask:"\"Have you noticed changes lately that you've been wondering about?\""},
+{t:"Don't take it personally, do take it seriously",b:["Irritability or low mood during perimenopause is not a character flaw, and it isn't about you. Respond with patience, not defensiveness.","Never joke about it, with her or with anyone else.","There are good treatments, including menopausal hormone therapy and other options. Encourage her to see a GP who understands menopause, and offer to go with her."],try:"Offer to book an appointment with a GP who knows menopause, and to go with her.",ask:"\"What's been the hardest part lately?\""},
+{t:"A new season together",b:["Intimacy can change during this time. Talk about it openly and gently, with lots of patience and tenderness.","She may be asking big questions about who she is now. Remind her how much she is loved and valued.","This can be one of the richest seasons of your marriage. Celebrate her."],try:"Plan something special just for the two of you.",ask:"\"What would you like this next season to look like for us?\""}],
+check:["Keep the bedroom cool with a fan and light bedding","Learn the common symptoms","Encourage a GP visit with someone who knows menopause","Take more of the load after a bad night's sleep","Never joke about it with others","Talk openly and gently about intimacy"]},
+
+{id:"emptynest",name:"The empty nest",stages:["Empty nest"],blurb:"Grieve what's changed, find each other again, and back her next calling.",verse:"\"See, I am doing a new thing! Now it springs up; do you not perceive it?\" Isaiah 43:19",
+lessons:[
+{t:"When the house goes quiet",b:["When the kids leave, it can feel like a real loss, especially if her days were built around them.","It's also an opening: time, space and freedom you haven't had in years.","Let her feel the sadness before rushing to the opportunities."],try:"Ask how she's feeling about it, not what you should do next.",ask:"\"What do you miss most?\""},
+{t:"Finding each other again",b:["Couples who've spent twenty years centred on the kids can feel a bit like strangers. That's normal, and it's fixable.","Date again. Try new things together. Travel if you can. Talk about something other than the kids.","Treat it as getting to know her again, because she has changed too."],try:"Plan one new thing to try together this month.",ask:"\"What's something you've always wanted us to do together?\""},
+{t:"Her calling in this season",b:["She may have put dreams on hold for years: study, work, ministry or creative projects.","Champion them. Make space, help practically and cheer her on.","Ask God together how you might serve as a couple in this season, perhaps by investing in younger couples and families."],try:"Ask about one dream she put on hold, and one step you can help with.",ask:"\"Is there anything you put aside that you'd love to pick up again?\""}],
+check:["Plan a weekly date","Try one new hobby together","Plan a trip together","Support one of her dreams practically","Stay connected with the kids together","Find a way to serve together"]}
+];
 
 /* ---------- state ---------- */
 const KEY="cherish.v1";
 let S;
-const blank=()=>({setup:false,her:"",me:"",anniv:"",bday:"",stage:"",love:[],file:{},dates:[],log:{},missed:[],cycle:{start:"",len:28},checkins:[],tr:"straight"});
+const blank=()=>({setup:false,her:"",me:"",anniv:"",bday:"",stage:"",love:[],file:{},dates:[],log:{},missed:[],cycle:{start:"",len:28},checkins:[],tr:"straight",courses:{}});
 try{S=JSON.parse(localStorage.getItem(KEY))||blank()}catch(e){S=blank()}
+S.courses=S.courses||{};
 if(!Array.isArray(S.love))S.love=S.love?[S.love]:[];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let view={sub:null,arg:null,trTab:"phrases",q:"",step:0,timer:null,ends:0};
@@ -371,6 +436,8 @@ ${!lg.done?`<div class="row"><button class="btn pri" data-a="done" data-i="${a.i
 :`<p>${lg.fb==="liked"?"Noted. More like this.":"Good to know. We'll show fewer like that."}</p>`}
 </section>
 <section class="card"><div class="lbl">Pray for her</div><p style="font-size:18px;font-family:Fraunces,serif">${pr}</p></section>
+${(()=>{const c=myCourses().find(x=>prog(x.id).done.length<x.lessons.length);if(!c)return "";const n=prog(c.id).done.length;
+return `<section class="card"><div class="lbl">Your season · ${esc(S.stage)}</div><h3 style="margin:6px 0 4px">${c.name}</h3><p class="hint">${n?`Next: ${c.lessons[c.lessons.findIndex((_,i)=>!prog(c.id).done.includes(i))].t}`:c.blurb}</p><button class="btn sm pri" data-a="course" data-c="${c.id}" data-go="more">${n?"Continue":"Start"} · ${n} of ${c.lessons.length}</button></section>`})()}
 ${ph?`<section class="card"><div class="row" style="justify-content:space-between"><div class="lbl">Her cycle · day ${ph.day} of ${ph.len}</div><span class="pill">${ph.n}</span></div>
 <div class="phase">${PHASES.map((_,i)=>`<span class="${i===ph.i?"on":""}"></span>`).join("")}</div><p>${ph.tip}</p><p class="hint">Every woman is different. Ask her what actually helps.</p></section>`:""}
 <section class="card"><div class="row" style="justify-content:space-between"><div class="lbl">Coming up in the next fortnight</div><a href="#dates" class="hint">All dates</a></div>
@@ -416,8 +483,9 @@ V.dates=()=>{
 <section class="card"><h3>Remember the hard days too</h3><p class="hint">The anniversary of a loss, a parent's passing, a miscarriage. Add them and mark "go gently" so you're ready.</p></section>`;
 };
 
-const MORE=[["listen","Fix it or listen?","The one question that changes most conversations"],["pause","Pause and repair","Cool-down timer, apology builder, coming back together"],["checkin","Weekly check-in","A 10-minute guided talk for the two of you"],["cycle","Cycle support","Know her season of the month and how to help"],["install","Install and back up","Put Cherish on your home screen and keep a safe copy"],["setup","Her details and settings","Names, dates, season of life, your data"]];
+const MORE=[["seasons","Seasons of life","Short courses: pregnancy, after the birth, loss, menopause and more"],["listen","Fix it or listen?","The one question that changes most conversations"],["pause","Pause and repair","Cool-down timer, apology builder, coming back together"],["checkin","Weekly check-in","A 10-minute guided talk for the two of you"],["cycle","Cycle support","Know her season of the month and how to help"],["install","Install and back up","Put Cherish on your home screen and keep a safe copy"],["setup","Her details and settings","Names, dates, season of life, your data"]];
 V.more=()=>{
+  if(view.sub==="seasons"&&view.arg)return SUB.seasons();
   if(view.sub&&SUB[view.sub])return `<button class="back" data-a="moreback">‹ More</button>`+SUB[view.sub]();
   return `<div class="top"><div><small>Tools for the moments that matter</small><h1>More</h1></div></div>
 ${MORE.map(([k,t,d])=>`<button class="card entry" data-a="sub" data-v="${k}"><h3>${t}</h3><p class="hint">${d}</p></button>`).join("")}
@@ -466,6 +534,35 @@ SUB.cycle=()=>{
 <p class="hint">Stays on this phone only. When the companion app for her arrives, she'll be able to log and share this herself.</p></section>
 ${ph?`<section class="card"><div class="row" style="justify-content:space-between"><h3>Day ${ph.day}</h3><span class="pill">${ph.n}</span></div><div class="phase">${PHASES.map((_,i)=>`<span class="${i===ph.i?"on":""}"></span>`).join("")}</div><p>${ph.tip}</p></section>`:""}
 <section class="card sec"><h3>Through the month</h3>${PHASES.map(p=>`<h4>${p.n}</h4><p>${p.tip}</p>`).join("")}<p class="hint">These are broad patterns. The best guide is asking ${her()} what helps her.</p></section>`;
+};
+const prog=id=>{const c=S.courses[id]=S.courses[id]||{done:[],checks:[]};c.done=c.done||[];c.checks=c.checks||[];return c};
+const myCourses=()=>COURSES.filter(c=>c.stages.includes(S.stage));
+function courseCard(c,mine){const p=prog(c.id),n=p.done.length,L=c.lessons.length;
+  return `<button class="card entry" data-a="course" data-c="${c.id}"><div class="row" style="justify-content:space-between"><h3>${c.name}</h3>${n===L?'<span class="pill">Done</span>':mine?'<span class="pill">Your season</span>':""}</div><p class="hint">${c.blurb}</p><div class="meter"><span style="width:${Math.round(n/L*100)}%"></span></div><p class="hint" style="margin:6px 0 0">${n} of ${L} lessons</p></button>`}
+SUB.seasons=()=>{
+  const c=COURSES.find(x=>x.id===view.arg);
+  if(c&&view.lesson!=null){
+    const l=c.lessons[view.lesson],p=prog(c.id),done=p.done.includes(view.lesson),last=view.lesson===c.lessons.length-1;
+    return `<button class="back" data-a="course" data-c="${c.id}">‹ ${c.name}</button>
+<div class="lbl" style="margin-top:6px">Lesson ${view.lesson+1} of ${c.lessons.length}</div><h1 style="margin:4px 0 12px">${l.t}</h1>
+<div class="card lesson">${l.b.map(x=>`<p>${esc(x).replace(/\b(000|1300 726 306)\b/g,"<strong>$1</strong>")}</p>`).join("")}</div>
+<section class="card hero" style="padding:18px"><div class="lbl">Try this</div><p style="font-size:18px;font-family:Fraunces,serif;margin:6px 0 0">${esc(l.try)}</p></section>
+<div class="ask"><strong>Gently ask her</strong><p>${esc(l.ask)}</p></div>
+<div class="row" style="margin-top:16px">${done?`<span class="pill">Lesson done</span>`:""}<button class="btn pri" data-a="lessondone">${last?(done?"Back to course":"Finish course"):(done?"Next lesson":"Done, next lesson")}</button></div>`;
+  }
+  if(c){
+    const p=prog(c.id);
+    return `<button class="back" data-a="seasonsback">‹ Seasons of life</button>
+<h1 style="margin:6px 0 6px">${c.name}</h1><p class="hint">${c.blurb}</p>
+<p style="font-family:Fraunces,serif;font-size:17px">${c.verse}</p>
+<section class="card"><h3>Lessons</h3><ul class="list">${c.lessons.map((l,i)=>`<li><button class="entry lessonrow" data-a="lesson" data-i="${i}"><span class="num ${p.done.includes(i)?"on":""}">${p.done.includes(i)?"✓":i+1}</span><span>${l.t}</span></button></li>`).join("")}</ul></section>
+<section class="card"><h3>${c.id==="load"?"Jobs I own":"Practical checklist"}</h3><p class="hint">Tick them off as you do them.</p>
+${c.check.map((x,i)=>`<label class="checkrow"><input type="checkbox" data-chk="${i}" ${p.checks.includes(i)?"checked":""}><span>${esc(x)}</span></label>`).join("")}</section>
+<p class="hint">General guidance, not medical advice. If you're worried about her health, see a GP. In an emergency, call 000.</p>`;
+  }
+  const mine=myCourses(),rest=COURSES.filter(x=>!mine.includes(x));
+  return `<h1 style="margin:6px 0 6px">Seasons of life</h1><p class="hint">Short courses for the seasons that change a marriage. Three lessons each, and a checklist of practical help.</p>
+${mine.length?`<h3 style="margin-top:18px">For your season</h3>${mine.map(x=>courseCard(x,true)).join("")}<h3 style="margin-top:22px">Other seasons</h3>`:""}${rest.map(x=>courseCard(x,false)).join("")}`;
 };
 SUB.setup=()=>V.setup()+`<section class="card"><h3>Your data</h3><p class="hint">Everything is stored on this device only. Make a backup before you change phones. Clearing can't be undone.</p><div class="row"><button class="btn" data-a="sub" data-v="install">Back up or restore</button><button class="btn" data-a="wipe">Clear all data</button></div></section>`;
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
@@ -561,7 +658,12 @@ document.addEventListener("click",e=>{
     trback(){view.sub=null;render()},
     adddate(){dateSheet()},
     deld(){S.dates=S.dates.filter(x=>x.id!==b.dataset.id);save();render()},
-    sub(){view.sub=b.dataset.v;view.step=0;view.ci=[];if(b.dataset.go&&route()!==b.dataset.go){keepSub=true;location.hash="#"+b.dataset.go}else{render();scrollTo(0,0)}},
+    course(){view.sub="seasons";view.arg=b.dataset.c;view.lesson=null;if(b.dataset.go&&route()!=="more"){keepSub=true;location.hash="#more"}else{render();scrollTo(0,0)}},
+    lesson(){view.lesson=+b.dataset.i;render();scrollTo(0,0)},
+    lessondone(){const c=COURSES.find(x=>x.id===view.arg),p=prog(c.id);if(!p.done.includes(view.lesson))p.done.push(view.lesson);save();
+      if(view.lesson<c.lessons.length-1)view.lesson++;else{view.lesson=null;if(p.done.length===c.lessons.length)toast("Course complete. Well done.")}render();scrollTo(0,0)},
+    seasonsback(){view.arg=null;view.lesson=null;render();scrollTo(0,0)},
+    sub(){view.sub=b.dataset.v;view.arg=null;view.lesson=null;view.step=0;view.ci=[];if(b.dataset.go&&route()!==b.dataset.go){keepSub=true;location.hash="#"+b.dataset.go}else{render();scrollTo(0,0)}},
     installnow(){if(!installEvt)return;installEvt.prompt();installEvt.userChoice.finally(()=>{installEvt=null;render()})},
     backup(){const t=backupText(),blob=new Blob([t],{type:"application/json"}),u=URL.createObjectURL(blob),l=document.createElement("a");
       l.href=u;l.download="cherish-backup-"+ymd(new Date())+".json";document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
@@ -569,7 +671,7 @@ document.addEventListener("click",e=>{
     backupcopy(){try{navigator.clipboard.writeText(backupText()).then(()=>{S.backup=ymd(new Date());save();toast("Copied. Paste it into a note or email to yourself.");render()},()=>toast("Couldn't copy"))}catch(err){toast("Couldn't copy")}},
     restoreyes(){const d=restoreFrom.pending;if(!d)return;S=Object.assign(blank(),d);save();closeSheet();view.sub=null;toast("Restored");location.hash="#today";render()},
     update(){const w=reg&&reg.waiting;if(w)w.postMessage("skipWaiting")},
-    moreback(){view.sub=null;render()},
+    moreback(){view.sub=null;view.arg=null;view.lesson=null;render()},
     start(){view.ends=Date.now()+1200e3;clearInterval(view.timer);view.timer=setInterval(tick,1000);render()},
     stop(){view.ends=0;clearInterval(view.timer);render()},
     apbuild(){const v=["#ap1","#ap2","#ap3"].map(s=>$(s).value.trim());
@@ -591,7 +693,7 @@ $("#fab").addEventListener("click",()=>capSheet());
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
 let keepSub=false,reg=null;
 addEventListener("hashchange",()=>{if(!keepSub)view.sub=null;keepSub=false;render();scrollTo(0,0)});
-document.addEventListener("change",e=>{if(e.target.id==="restoreF"&&e.target.files[0]){e.target.files[0].text().then(restoreFrom);e.target.value=""}});
+document.addEventListener("change",e=>{if(e.target.dataset.chk!=null){const p=prog(view.arg),i=+e.target.dataset.chk;p.checks=e.target.checked?[...new Set([...p.checks,i])]:p.checks.filter(x=>x!==i);save();return}if(e.target.id==="restoreF"&&e.target.files[0]){e.target.files[0].text().then(restoreFrom);e.target.value=""}});
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e;if(view.sub==="install")render()});
 addEventListener("appinstalled",()=>{installEvt=null;toast("Cherish is installed")});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
