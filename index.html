@@ -83,6 +83,14 @@ nav.tabs .in{display:flex;width:100%;max-width:560px}
 .phase span.on{background:var(--coral)}
 .done{opacity:.55}
 .banner{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 10px);width:min(520px,calc(100% - 24px));background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 12px 10px 16px;display:flex;gap:10px;align-items:center;justify-content:space-between;z-index:15;font-weight:600}
+fieldset.chips{border:0;margin:14px 0 0;padding:0}
+fieldset.chips legend{font-weight:600;font-size:15px;padding:0;margin-bottom:4px}
+.chip{display:inline-flex;margin:4px 6px 4px 0;font-weight:500;cursor:pointer}
+.chip input{position:absolute;opacity:0;width:1px;height:1px}
+.chip span{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card)}
+.chip input:checked+span{background:var(--coral);border-color:var(--coral);color:#fff}
+.chip input:checked+span::before{content:"✓";margin-right:6px}
+.chip input:focus-visible+span{outline:3px solid var(--coral);outline-offset:2px}
 .steps{margin:0;padding-left:22px}.steps li{margin:6px 0}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 </style>
@@ -284,8 +292,9 @@ const CHECKIN=["What's something that went well for you this week?","What was ha
 /* ---------- state ---------- */
 const KEY="cherish.v1";
 let S;
-const blank=()=>({setup:false,her:"",me:"",anniv:"",bday:"",stage:"",love:"words",file:{},dates:[],log:{},missed:[],cycle:{start:"",len:28},checkins:[],tr:"straight"});
+const blank=()=>({setup:false,her:"",me:"",anniv:"",bday:"",stage:"",love:[],file:{},dates:[],log:{},missed:[],cycle:{start:"",len:28},checkins:[],tr:"straight"});
 try{S=JSON.parse(localStorage.getItem(KEY))||blank()}catch(e){S=blank()}
+if(!Array.isArray(S.love))S.love=S.love?[S.love]:[];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let view={sub:null,arg:null,trTab:"phrases",q:"",step:0,timer:null,ends:0};
 
@@ -318,7 +327,7 @@ function todaysAction(){
   const season=all.filter(a=>a.s);
   if(season.length&&dayNo()%3===0)return season[(Math.floor(dayNo()/3)+off)%season.length];
   const pool=all.filter(a=>!a.s);
-  const pref=pool.filter(a=>a.l===S.love),other=pool.filter(a=>a.l!==S.love);
+  const pref=pool.filter(a=>S.love.includes(a.l)),other=pool.filter(a=>!S.love.includes(a.l));
   const d=dayNo()+off*7;
   const list=(d%5<3&&pref.length)?pref:other.length?other:pool;
   return list[((d%list.length)+list.length)%list.length];
@@ -340,8 +349,10 @@ V.setup=()=>`<div class="top"><div><small>Welcome</small><h1>Let's get to know h
 <label for="s-bday">Her birthday</label><input id="s-bday" type="date" value="${esc(S.bday)}">
 <label for="s-anniv">Your wedding anniversary</label><input id="s-anniv" type="date" value="${esc(S.anniv)}">
 <label for="s-stage">Season of life</label><select id="s-stage"><option value="">Choose one</option>${STAGES.map(s=>`<option ${S.stage===s?"selected":""}>${s}</option>`).join("")}</select>
-<label for="s-love">My best guess: she feels most loved through…</label><select id="s-love">${Object.entries(LANGS).map(([k,v])=>`<option value="${k}" ${S.love===k?"selected":""}>${v}</option>`).join("")}</select>
-<p class="hint">Not sure? Guess, then ask her. That conversation is worth having.</p>
+<fieldset class="chips"><legend>My best guess: she feels most loved through…</legend>
+<p class="hint" style="margin-top:0">Tick all that fit. Most women are a mix.</p>
+${Object.entries(LANGS).map(([k,v])=>`<label class="chip"><input type="checkbox" name="love" value="${k}" ${S.love.includes(k)?"checked":""}><span>${v}</span></label>`).join("")}</fieldset>
+<p class="hint">Not sure? Leave them blank and you'll get a mix of everything. Then ask her. That conversation is worth having.</p>
 <div class="row" style="margin-top:16px"><button class="btn pri" type="submit">${S.setup?"Save":"Start"}</button>${S.setup?`<a class="btn" href="#more">Cancel</a>`:""}</div>
 </form>`;
 
@@ -527,7 +538,7 @@ function tick(){
 /* ---------- events ---------- */
 document.addEventListener("submit",e=>{
   e.preventDefault();const id=e.target.id;
-  if(id==="setupF"){Object.assign(S,{her:$("#s-her").value.trim(),me:$("#s-me").value.trim(),bday:$("#s-bday").value,anniv:$("#s-anniv").value,stage:$("#s-stage").value,love:$("#s-love").value});
+  if(id==="setupF"){Object.assign(S,{her:$("#s-her").value.trim(),me:$("#s-me").value.trim(),bday:$("#s-bday").value,anniv:$("#s-anniv").value,stage:$("#s-stage").value,love:[...document.querySelectorAll("input[name=love]:checked")].map(x=>x.value)});
     const first=!S.setup;S.setup=true;save();view.sub=null;if(first){location.hash="#today"}else{location.hash="#more";toast("Saved")}render()}
   if(id==="capF"){const t=$("#capT").value.trim(),s=$("#capS").value;if(!t)return;(S.file[s]=S.file[s]||[]).push({id:uid(),t,d:ymd(new Date())});save();closeSheet();toast("Saved to her file");render()}
   if(id==="dateF"){S.dates.push({id:uid(),name:$("#dn").value.trim(),date:$("#dd").value,yearly:$("#dy").checked,hard:$("#dh").checked});save();closeSheet();toast("Date added");render()}
