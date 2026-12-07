@@ -98,6 +98,11 @@ fieldset.chips legend{font-weight:600;font-size:15px;padding:0;margin-bottom:4px
 .checkrow input{width:22px;height:22px;min-height:22px;flex:none;margin:1px 0 0;accent-color:var(--coral)}
 .checkrow input:checked+span{text-decoration:line-through;color:var(--mute)}
 .lesson p{font-size:17px}
+.lrow{display:grid;grid-template-columns:7.5em 1fr 2em;gap:10px;align-items:center;margin:8px 0}.lrow .meter{margin:0}.lrow strong{text-align:right}
+.ljob{padding:12px 0;border-bottom:1px solid var(--line)}
+.tri{display:flex;gap:6px;margin-top:8px}.tri button{flex:1;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Figtree;cursor:pointer;padding:4px}
+.tri button.on.her{background:var(--soft);border-color:var(--mute)}.tri button.on.share{background:var(--wine2);border-color:var(--wine2);color:var(--onwine)}.tri button.on.me{background:var(--coral);border-color:var(--coral);color:#fff}
+.ladd{display:flex;gap:8px;margin-top:12px}
 .steps{margin:0;padding-left:22px}.steps li{margin:6px 0}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 </style>
@@ -294,6 +299,15 @@ const PHASES=[
 {n:"Mid-cycle",tip:"Many women feel most social and confident around now. Compliments and time together tend to land well."},
 {n:"Before her period",tip:"Patience up, fixing down. She may feel more tired, tender or irritable. Handle more of the evening and don't take sharp moments personally."}
 ];
+const LOAD=[
+["Around the house",["Planning the week's meals","Doing the grocery shopping","Noticing when things run low, like toilet paper, soap and milk","Cooking dinner","Cleaning up after dinner","Washing, from dirty basket to put away","Changing sheets and towels","Cleaning the bathrooms","Vacuuming and mopping","Booking tradies and repairs","Garden and lawns","Bins and recycling","Keeping the fridge and pantry tidy"]],
+["The kids",["Doctor and dentist appointments","Keeping vaccinations up to date","School notes, forms and payments","Packing lunchboxes","Uniforms and school supplies","Noticing outgrown clothes and shoes","Helping with homework","Signing up for sport and activities","Driving to and from activities","Arranging playdates","Party invitations, RSVPs and presents","Bath and bedtime routine","Keeping in touch with teachers","Organising childcare or babysitters","Setting and keeping screen-time rules","Noticing when a child is struggling"]],
+["Money and admin",["Paying the bills","Keeping track of the budget","Insurance renewals","Car registration and servicing","Tax returns","Managing subscriptions","Keeping important documents in order"]],
+["Family and friends",["Presents for family birthdays and Christmas","Cards and thank-you messages","Keeping in touch with her family","Keeping in touch with your family","Planning holidays","Planning date nights","Having people over","Church rosters and commitments","Planning family traditions"]],
+["Health and wellbeing",["Family medicines and prescriptions","Keeping the first-aid kit stocked","Pet food, care and vet visits","Remembering how everyone is going emotionally"]]
+];
+const OWN={her:"She does it",share:"Shared",me:"I own it"};
+const lkey=t=>t.toLowerCase().replace(/[^a-z0-9]+/g,"-").slice(0,40);
 const CHECKIN=["What's something that went well for you this week?","What was hard this week?","What's one thing I could do this week to make your life easier?","Is anything coming up that I should know about or help with?","What can we pray about together?"];
 const COURSES=[
 {id:"first",name:"The first years",stages:["Newlyweds"],blurb:"Set good patterns early, while they're easiest to build.",verse:"\"A man leaves his father and mother and is united to his wife, and they become one flesh.\" Genesis 2:24",
@@ -356,9 +370,9 @@ check:["Plan a weekly date","Try one new hobby together","Plan a trip together",
 /* ---------- state ---------- */
 const KEY="cherish.v1";
 let S;
-const blank=()=>({setup:false,her:"",me:"",anniv:"",bday:"",stage:"",love:[],file:{},dates:[],log:{},missed:[],cycle:{start:"",len:28},checkins:[],tr:"straight",courses:{}});
+const blank=()=>({setup:false,her:"",me:"",anniv:"",bday:"",stage:"",love:[],file:{},dates:[],log:{},missed:[],cycle:{start:"",len:28},checkins:[],tr:"straight",courses:{},load:{},loadx:[]});
 try{S=JSON.parse(localStorage.getItem(KEY))||blank()}catch(e){S=blank()}
-S.courses=S.courses||{};
+S.courses=S.courses||{};S.load=S.load||{};S.loadx=S.loadx||[];
 if(!Array.isArray(S.love))S.love=S.love?[S.love]:[];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let view={sub:null,arg:null,trTab:"phrases",q:"",step:0,timer:null,ends:0};
@@ -443,6 +457,9 @@ ${ph?`<section class="card"><div class="row" style="justify-content:space-betwee
 <section class="card"><div class="row" style="justify-content:space-between"><div class="lbl">Coming up in the next fortnight</div><a href="#dates" class="hint">All dates</a></div>
 ${up.length?`<ul class="list">${up.map(x=>`<li><span>${esc(x.name)}${x.hard?' <span class="pill">Go gently</span>':""}</span><strong style="white-space:nowrap">${inDays(daysTo(x.next))}</strong></li>`).join("")}</ul>`:`<p class="hint">Nothing in the next two weeks.</p>`}</section>
 ${needBackup()?`<section class="card row" style="justify-content:space-between"><span>${S.backup?"It's been a while since your last backup.":"Keep her file safe: make a backup."}</span><button class="btn sm" data-a="sub" data-v="install" data-go="more">Back up</button></section>`:""}
+${(()=>{const mine=loadItems().flatMap(([,it])=>it).filter(x=>S.load[x.k]==="me");
+if(!mine.length)return `<section class="card row" style="justify-content:space-between"><span>What jobs is ${her()} carrying that you could own?</span><button class="btn sm" data-a="sub" data-v="load" data-go="more">Mental load</button></section>`;
+return `<section class="card"><div class="row" style="justify-content:space-between"><div class="lbl">Jobs you own</div><button class="btn sm" data-a="sub" data-v="load" data-go="more">See all</button></div><ul class="list">${mine.slice(0,4).map(x=>`<li>${esc(x.t)}</li>`).join("")}</ul>${mine.length>4?`<p class="hint">and ${mine.length-4} more</p>`:""}</section>`})()}
 <section class="card row" style="justify-content:space-between"><span><strong>${liked}</strong> ${liked===1?"thing":"things"} she liked so far</span><a class="btn sm" href="#translator">Need help now?</a></section>`;
 };
 
@@ -483,7 +500,7 @@ V.dates=()=>{
 <section class="card"><h3>Remember the hard days too</h3><p class="hint">The anniversary of a loss, a parent's passing, a miscarriage. Add them and mark "go gently" so you're ready.</p></section>`;
 };
 
-const MORE=[["seasons","Seasons of life","Short courses: pregnancy, after the birth, loss, menopause and more"],["listen","Fix it or listen?","The one question that changes most conversations"],["pause","Pause and repair","Cool-down timer, apology builder, coming back together"],["checkin","Weekly check-in","A 10-minute guided talk for the two of you"],["cycle","Cycle support","Know her season of the month and how to help"],["install","Install and back up","Put Cherish on your home screen and keep a safe copy"],["setup","Her details and settings","Names, dates, season of life, your data"]];
+const MORE=[["seasons","Seasons of life","Short courses: pregnancy, after the birth, loss, menopause and more"],["load","The mental load","See the jobs she carries, and choose which ones you'll own"],["listen","Fix it or listen?","The one question that changes most conversations"],["pause","Pause and repair","Cool-down timer, apology builder, coming back together"],["checkin","Weekly check-in","A 10-minute guided talk for the two of you"],["cycle","Cycle support","Know her season of the month and how to help"],["install","Install and back up","Put Cherish on your home screen and keep a safe copy"],["setup","Her details and settings","Names, dates, season of life, your data"]];
 V.more=()=>{
   if(view.sub==="seasons"&&view.arg)return SUB.seasons();
   if(view.sub&&SUB[view.sub])return `<button class="back" data-a="moreback">‹ More</button>`+SUB[view.sub]();
@@ -558,11 +575,30 @@ SUB.seasons=()=>{
 <section class="card"><h3>Lessons</h3><ul class="list">${c.lessons.map((l,i)=>`<li><button class="entry lessonrow" data-a="lesson" data-i="${i}"><span class="num ${p.done.includes(i)?"on":""}">${p.done.includes(i)?"✓":i+1}</span><span>${l.t}</span></button></li>`).join("")}</ul></section>
 <section class="card"><h3>${c.id==="load"?"Jobs I own":"Practical checklist"}</h3><p class="hint">Tick them off as you do them.</p>
 ${c.check.map((x,i)=>`<label class="checkrow"><input type="checkbox" data-chk="${i}" ${p.checks.includes(i)?"checked":""}><span>${esc(x)}</span></label>`).join("")}</section>
+${c.id==="load"?`<button class="btn" data-a="sub" data-v="load" style="margin-bottom:12px">Open the full mental load checklist</button>`:""}
 <p class="hint">General guidance, not medical advice. If you're worried about her health, see a GP. In an emergency, call 000.</p>`;
   }
   const mine=myCourses(),rest=COURSES.filter(x=>!mine.includes(x));
   return `<h1 style="margin:6px 0 6px">Seasons of life</h1><p class="hint">Short courses for the seasons that change a marriage. Three lessons each, and a checklist of practical help.</p>
 ${mine.length?`<h3 style="margin-top:18px">For your season</h3>${mine.map(x=>courseCard(x,true)).join("")}<h3 style="margin-top:22px">Other seasons</h3>`:""}${rest.map(x=>courseCard(x,false)).join("")}`;
+};
+const loadItems=()=>LOAD.map(([cat,items])=>[cat,items.map(t=>({k:lkey(t),t})).concat(S.loadx.filter(x=>x.cat===cat).map(x=>({k:x.k,t:x.t,custom:true})))]);
+const loadCount=()=>{const c={her:0,share:0,me:0,none:0};loadItems().forEach(([,it])=>it.forEach(x=>c[S.load[x.k]||"none"]++));return c};
+SUB.load=()=>{
+  const c=loadCount(),tot=c.her+c.share+c.me+c.none,f=view.lf||"all";
+  const bar=(k,lbl)=>`<div class="lrow"><span>${lbl}</span><div class="meter"><span style="width:${tot?Math.round(c[k]/tot*100):0}%"></span></div><strong>${c[k]}</strong></div>`;
+  return `<h1 style="margin:6px 0 6px">The mental load</h1>
+<p class="hint">Running a home takes a lot of noticing, remembering and planning. For each job, mark who carries it now. Then choose a few to own completely: noticing, planning, doing and following up, so she never has to think about them.</p>
+<section class="card"><h3>Where things stand</h3>${bar("her","She does it")}${bar("share","Shared")}${bar("me","I own it")}${c.none?`<p class="hint" style="margin:8px 0 0">${c.none} not sorted yet.</p>`:""}
+<div class="ask" style="margin-top:12px"><strong>Do this with her</strong><p>Go through the list together over a cuppa. Most husbands think they carry more than they do. Let her answer.</p></div></section>
+<div class="seg" style="margin:12px 0">${[["all","All"],["none","Not sorted"],["her","Hers"],["me","Mine"]].map(([k,l])=>`<button data-a="lf" data-v="${k}" class="${f===k?"on":""}">${l}</button>`).join("")}</div>
+${loadItems().map(([cat,items])=>{
+  const it=items.filter(x=>f==="all"||(f==="none"?!S.load[x.k]:S.load[x.k]===f));
+  if(!it.length&&f!=="all")return "";
+  return `<section class="card"><h3>${cat}</h3>${cat==="The kids"?`<p class="hint" style="margin:2px 0 0">Skip this section if you don't have kids at home.</p>`:""}
+${it.map(x=>`<div class="ljob"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span>${esc(x.t)}</span>${x.custom?`<button class="x" aria-label="Remove ${esc(x.t)}" data-a="ldel" data-k="${esc(x.k)}">×</button>`:""}</div>
+<div class="tri" role="group" aria-label="Who does this">${Object.entries(OWN).map(([v,l])=>`<button data-a="lset" data-k="${esc(x.k)}" data-v="${v}" class="${S.load[x.k]===v?"on "+v:""}" aria-pressed="${S.load[x.k]===v}">${l}</button>`).join("")}</div></div>`).join("")}
+${f==="all"?`<form class="ladd" data-cat="${esc(cat)}"><input placeholder="Add a job" aria-label="Add a job to ${esc(cat)}"><button class="btn sm" type="submit">Add</button></form>`:""}</section>`}).join("")}`;
 };
 SUB.setup=()=>V.setup()+`<section class="card"><h3>Your data</h3><p class="hint">Everything is stored on this device only. Make a backup before you change phones. Clearing can't be undone.</p><div class="row"><button class="btn" data-a="sub" data-v="install">Back up or restore</button><button class="btn" data-a="wipe">Clear all data</button></div></section>`;
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
@@ -635,6 +671,7 @@ function tick(){
 /* ---------- events ---------- */
 document.addEventListener("submit",e=>{
   e.preventDefault();const id=e.target.id;
+  if(e.target.classList.contains("ladd")){const inp=e.target.querySelector("input"),t=inp.value.trim();if(!t)return;S.loadx.push({k:"x-"+uid(),t,cat:e.target.dataset.cat});save();const y=scrollY;render();scrollTo(0,y);toast("Job added");return}
   if(id==="setupF"){Object.assign(S,{her:$("#s-her").value.trim(),me:$("#s-me").value.trim(),bday:$("#s-bday").value,anniv:$("#s-anniv").value,stage:$("#s-stage").value,love:[...document.querySelectorAll("input[name=love]:checked")].map(x=>x.value)});
     const first=!S.setup;S.setup=true;save();view.sub=null;if(first){location.hash="#today"}else{location.hash="#more";toast("Saved")}render()}
   if(id==="capF"){const t=$("#capT").value.trim(),s=$("#capS").value;if(!t)return;(S.file[s]=S.file[s]||[]).push({id:uid(),t,d:ymd(new Date())});save();closeSheet();toast("Saved to her file");render()}
@@ -662,8 +699,11 @@ document.addEventListener("click",e=>{
     lesson(){view.lesson=+b.dataset.i;render();scrollTo(0,0)},
     lessondone(){const c=COURSES.find(x=>x.id===view.arg),p=prog(c.id);if(!p.done.includes(view.lesson))p.done.push(view.lesson);save();
       if(view.lesson<c.lessons.length-1)view.lesson++;else{view.lesson=null;if(p.done.length===c.lessons.length)toast("Course complete. Well done.")}render();scrollTo(0,0)},
+    lf(){view.lf=b.dataset.v;render()},
+    lset(){const k=b.dataset.k,v=b.dataset.v;if(S.load[k]===v)delete S.load[k];else S.load[k]=v;save();const y=scrollY;render();scrollTo(0,y)},
+    ldel(){const k=b.dataset.k;S.loadx=S.loadx.filter(x=>x.k!==k);delete S.load[k];save();const y=scrollY;render();scrollTo(0,y)},
     seasonsback(){view.arg=null;view.lesson=null;render();scrollTo(0,0)},
-    sub(){view.sub=b.dataset.v;view.arg=null;view.lesson=null;view.step=0;view.ci=[];if(b.dataset.go&&route()!==b.dataset.go){keepSub=true;location.hash="#"+b.dataset.go}else{render();scrollTo(0,0)}},
+    sub(){view.sub=b.dataset.v;view.arg=null;view.lesson=null;view.lf="all";view.step=0;view.ci=[];if(b.dataset.go&&route()!==b.dataset.go){keepSub=true;location.hash="#"+b.dataset.go}else{render();scrollTo(0,0)}},
     installnow(){if(!installEvt)return;installEvt.prompt();installEvt.userChoice.finally(()=>{installEvt=null;render()})},
     backup(){const t=backupText(),blob=new Blob([t],{type:"application/json"}),u=URL.createObjectURL(blob),l=document.createElement("a");
       l.href=u;l.download="cherish-backup-"+ymd(new Date())+".json";document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
