@@ -98,6 +98,7 @@ fieldset.chips legend{font-weight:600;font-size:15px;padding:0;margin-bottom:4px
 .checkrow input{width:22px;height:22px;min-height:22px;flex:none;margin:1px 0 0;accent-color:var(--coral)}
 .checkrow input:checked+span{text-decoration:line-through;color:var(--mute)}
 .lesson p{font-size:17px}
+.moment{background:var(--soft);border-color:transparent}.chipb.on{background:var(--coral);color:#fff;border-color:var(--coral)}
 .hrow{display:flex;gap:12px;align-items:center;width:100%;padding:10px 0;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:52px}
 .hrow:last-of-type{border-bottom:0}.hrow .num{flex:none}.struck{text-decoration:line-through;opacity:.6}
 .totgrid{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin-top:12px}.totgrid .btn{white-space:normal;min-height:72px;line-height:1.3}.or{font-family:Fraunces,serif;opacity:.8}
@@ -474,6 +475,23 @@ const TOT=[
 ["A spotless house","Money in the bank"],["A coffee date","A walk together"],["Celebrating her wins out loud","Celebrating quietly, just the two of you"],
 ["Small surprises often","One big surprise"],["A gift she asked for","A gift that surprises her"],["Serving at church together","A small group together"]
 ];
+const STOPS=["Checking my phone while she's talking","Leaving my clothes or towels on the floor","Interrupting her or finishing her sentences","Sighing or eye-rolling when she asks for help","Correcting her in front of other people","Running late without letting her know","Making plans without checking with her first","Leaving the dishes for \"later\"","Making jokes at her expense","Going quiet instead of saying what's wrong","Saying \"Just tell me what you want me to do\"","Bringing up the past in arguments"];
+const MOMENTS=[
+[5,10,"This morning",["Serve her before you leave: make her coffee, or take one job off her morning.","Before you go, kiss her goodbye properly and tell her one thing you love about her.","Ask what's on for her today, and remember it so you can ask about it later."]],
+[11,15,"Middle of the day",["Send her a text. Not logistics, just that you're thinking of her.","What is she carrying today? Is there something you could sort from here?","Pray for her for one minute, right now, wherever you are."]],
+[15,18,"On the way home",["How are you arriving? The first 10 minutes home set the whole evening.","Leave work at the door. Walk in, find her first, and ask about her day.","Call ahead: \"Anything I can pick up on the way home?\""]],
+[18,21,"This evening",["Give her a break: take over dinner, the dishes or bedtime.","Put your phone in another room until she's in bed.","Ask about her day, and listen to the whole answer."]],
+[21,24,"Before bed",["Phones down. Talk, pray or just hold her.","Before you sleep, thank her for one thing from today.","Pray for her, or with her, before you sleep."]]
+];
+const TEXTS={
+check:["Check in",["How's your day going, really?","Anything I can take off your plate today?","How are you feeling? Want me to grab dinner on the way home?","Do you need anything from me tonight?"]],
+enc:["Encourage",["You've got this. I'm proud of you, whatever happens today.","I know today's a big one. I believe in you.","You're stronger than you feel right now.","Whatever today throws at you, you come home to someone who's on your side.","You do so much for all of us. I see it."]],
+love:["I love you",["I love you. No reason, just wanted you to know.","Still can't believe I get to be married to you.","Thinking about you and smiling.","Choosing you again today. And every day."]],
+pray:["Praying",["Just prayed for you. Asking God to give you peace today.","How can I pray for you today?","Praying for you right now. You're not carrying this alone.","I prayed for your day this morning. Hope it's going well."]],
+flirt:["Flirt",["Can't stop thinking about you today.","You looked beautiful this morning. Just saying.","Counting down until I see you tonight.","You still give me butterflies."]],
+thanks:["Thank you",["Thank you for everything you did today. I noticed.","Thanks for being so patient with me lately.","Thank you for how well you care for everyone.","I don't say it enough: thank you for all you do."]],
+sorry:["Sorry",["I'm sorry about earlier. I was wrong to speak to you like that.","I've been thinking about this morning. I'm sorry. Can we talk tonight?","I'm sorry. You didn't deserve that. I love you."]]
+};
 const CHECKIN=["What's something that went well for you this week?","What was hard this week?","What's one thing I could do this week to make your life easier?","Is anything coming up that I should know about or help with?","What can we pray about together?"];
 const COURSES=[
 {id:"christ",core:true,name:"Love like Christ",stages:[],blurb:"Seven short lessons on loving her the way Christ loves the church.",verse:"\"Husbands, love your wives, just as Christ loved the church and gave himself up for her.\" Ephesians 5:25",
@@ -548,7 +566,7 @@ const KEY="cherish.v1";
 let S;
 const blank=()=>({setup:false,her:"",me:"",anniv:"",bday:"",stage:"",love:[],file:{},dates:[],log:{},missed:[],cycle:{start:"",len:28},checkins:[],tr:"straight",courses:{},load:{},loadx:[]});
 try{S=JSON.parse(localStorage.getItem(KEY))||blank()}catch(e){S=blank()}
-S.courses=S.courses||{};S.habits=S.habits||[];S.tot=S.tot||{};S.lmap=S.lmap||{};S.gifts=S.gifts||[];S.moods=S.moods||[];S.mentor=S.mentor||{name:"",next:"",notes:[]};S.seenV=S.seenV||[];S.devo=S.devo||{done:{},cur:null};S.pray=S.pray||[];S.hcheck=S.hcheck||[];S.dateNo=S.dateNo||[];S.dateF=S.dateF||{w:"any",c:2,sit:true};S.ci=S.ci||null;S.load=S.load||{};S.loadx=S.loadx||[];
+S.courses=S.courses||{};S.habits=S.habits||[];S.stop=S.stop||[];S.grat=S.grat||[];S.tot=S.tot||{};S.lmap=S.lmap||{};S.gifts=S.gifts||[];S.moods=S.moods||[];S.mentor=S.mentor||{name:"",next:"",notes:[]};S.seenV=S.seenV||[];S.devo=S.devo||{done:{},cur:null};S.pray=S.pray||[];S.hcheck=S.hcheck||[];S.dateNo=S.dateNo||[];S.dateF=S.dateF||{w:"any",c:2,sit:true};S.ci=S.ci||null;S.load=S.load||{};S.loadx=S.loadx||[];
 if(!Array.isArray(S.love))S.love=S.love?[S.love]:[];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let view={sub:null,arg:null,trTab:"phrases",q:"",step:0,timer:null,ends:0};
@@ -627,6 +645,8 @@ V.today=()=>{
     else att.push(al(`<strong>You missed ${DAYS[S.ci.day]}'s check-in.</strong> Ask ${her()} for ten minutes tonight.`,`<button class="btn sm pri" data-a="sub" data-v="checkin" data-go="more">Start</button><button class="btn sm" data-a="ciskip">Skip</button>`))}
   dts.filter(x=>daysTo(x.next)<=1).forEach(x=>att.push(al(`<strong>${esc(x.name)}</strong> is ${daysTo(x.next)===0?"today":"tomorrow"}.${x.hard?" Go gently.":""}`,`<a class="btn sm" href="#dates">Dates</a>`)));
   if(!S.hcheck.some(x=>x.m===ym())&&S.hskip!==ym()&&new Date().getDate()<=10)att.push(al(`<strong>New month.</strong> How am I going as a husband?`,`<button class="btn sm pri" data-a="fgo" data-v="check" data-go="more">2 min</button><button class="btn sm" data-a="hskip">Later</button>`));
+  preDue().forEach(x=>{const n=daysTo(parse(x.follow));att.push(al(n===1?`<strong>Tomorrow: ${esc(x.t)}.</strong> Ask her tonight how she's feeling about it, and pray for her.`:`<strong>Today: ${esc(x.t)}.</strong> Send her a text before it. Let her know you're praying for her.`,`${n===0?`<button class="btn sm pri" data-a="tgo" data-k="enc">Text</button>`:""}<button class="btn sm" data-a="fpre" data-s="${x.sec}" data-id="${x.id}" data-k="${n===1?"pre1":"pre0"}">Done</button>`))});
+  {const u=S.grat.filter(x=>!x.told);if(u.length>=3)att.push(al(`<strong>Tell her what you noticed.</strong> "${esc(u[0].t)}"`,`<button class="btn sm pri" data-a="gtold" data-id="${u[0].id}">Told her</button>`))}
   followDue().forEach(x=>att.push(al(`<strong>${esc(x.t)}</strong>${daysTo(parse(x.follow))===0?"":" (from "+DAYS[parse(x.follow).getDay()]+")"}. Ask her how it went.`,`<button class="btn sm pri" data-a="fasked" data-s="${x.sec}" data-id="${x.id}">Asked</button>`)));
   {const g=occasions().find(x=>x.days>1&&x.days<=21&&!sorted(x.key));if(g)att.push(al(`<strong>${esc(g.n)}</strong> is ${inDays(g.days).toLowerCase()}. No gift sorted yet.`,`<button class="btn sm pri" data-a="ggo" data-go="dates">Gift list</button>`))}
   if(needBackup())att.push(al(`<strong>${S.backup?"Time for a fresh backup.":"Keep her file safe."}</strong> Make a backup.`,`<button class="btn sm" data-a="sub" data-v="install" data-go="more">Back up</button>`));
@@ -640,6 +660,7 @@ V.today=()=>{
   rows.push(row("Coming up",up.length?up.slice(0,2).map(x=>`${esc(x.name)} · ${inDays(daysTo(x.next)).toLowerCase()}`).join("<br>"):"Nothing in the next fortnight",`href="#dates"`));
   const mine=loadItems().flatMap(([,it])=>it).filter(x=>S.load[x.k]==="me");
   rows.push(mine.length?row(`Jobs you own · ${mine.length}`,mine.slice(0,2).map(x=>esc(x.t)).join(" · ")+(mine.length>2?" …":""),`data-a="sub" data-v="load" data-go="more"`):row("The mental load",`What is ${her()} carrying that you could own?`,`data-a="sub" data-v="load" data-go="more"`));
+  {const f=S.stop.find(x=>x.st==="focus");if(f)rows.push(row("Stop doing",`This month: ${esc(f.t.charAt(0).toLowerCase()+f.t.slice(1))}`,`data-a="sub" data-v="stop" data-go="more"`))}
   if(!S.habits.length)rows.push(row("Small habits",`Pick a few small things to do for ${her()} regularly, with reminders`,`data-a="sub" data-v="habits" data-go="more"`));
   if(dayNo()%2&&totNext()!=null)rows.push(row("This or that",`Would ${her()} rather: ${esc(TOT[totNext()][0].toLowerCase())} or ${esc(TOT[totNext()][1].toLowerCase())}?`,`data-a="sub" data-v="tot" data-go="more"`));else
   {const a=LOVEMAP.filter((_,i)=>S.lmap[i]&&S.lmap[i].ask).length;rows.push(row("Love map",a?`${a} ${a===1?"question":"questions"} to ask her when the moment's right`:`Today's question: ${LOVEMAP[lmNext()??0][0]}`,`data-a="sub" data-v="lovemap" data-go="more"`))}
@@ -655,7 +676,7 @@ ${!lg.done?`<div class="row"><button class="btn pri" data-a="done" data-i="${a.i
 :`<p>${lg.fb==="liked"?"Noted. More like this.":"Good to know. We'll show fewer like that."}</p>`}
 </section>
 ${(view.allAtt?att:att.slice(0,3)).join("")}${att.length>3&&!view.allAtt?`<button class="linkbtn" data-a="allatt" style="margin:0 0 4px 4px">Show ${att.length-3} more ${att.length-3===1?"reminder":"reminders"}</button>`:""}
-${habitCard()}
+${momentCard()}${habitCard()}${gratCard()}
 <section class="card"><div class="row" style="justify-content:space-between"><div class="lbl">How does ${her()} seem?</div><button class="linkbtn" data-a="mshare">Text her a check-in</button></div>
 <div class="chips scrollchips">${SIGNALS.map(x=>`<button class="chipb" data-a="msig" data-k="${x.k}">${x.l}</button>`).join("")}</div></section>
 <section class="card"><div class="lbl">Pray for her</div><p style="font-size:18px;font-family:Fraunces,serif;margin:6px 0 0">${pr}</p>
@@ -704,7 +725,7 @@ ${(()=>{const nx=occasions().find(x=>x.days<=60);const n=S.gifts.filter(g=>g.st!
 <section class="card"><h3>Remember the hard days too</h3><p class="hint">The anniversary of a loss, a parent's passing, a miscarriage. Add them and mark "go gently" so you're ready.</p></section>`;
 };
 
-const MORE=[["habits","My habits","Small things you do for her regularly, with reminders"],["christ","Love like Christ","Seven lessons on loving her as Christ loves the church"],["learn","What I'm learning about her","Everything Cherish has noticed, in one place"],["lovemap","Love map","How well do you know her world right now?"],["tot","This or that","Learn what she prefers, one quick question at a time"],["gifts","Gift list","Ideas, occasions and what she loved"],["moods","Moods and signals","Log what you notice, get ideas, and learn what helps her"],["mentors","Mentor wisdom","Videos from husbands married 30+ years, and finding a mentor of your own"],["faith","Prayer and devotions","Devotional series, praying for her, and a monthly check on how you're going"],["dategen","Date night ideas","Find a date by budget, place and season, then plan it"],["seasons","Seasons of life","Short courses: pregnancy, after the birth, loss, menopause and more"],["load","The mental load","See the jobs she carries, and choose which ones you'll own"],["listen","Fix it or listen?","The one question that changes most conversations"],["pause","Pause and repair","Cool-down timer, apology builder, coming back together"],["checkin","Weekly check-in","A 10-minute guided talk for the two of you"],["cycle","Cycle support","Know her season of the month and how to help"],["install","Install and back up","Put Cherish on your home screen and keep a safe copy"],["setup","Her details and settings","Names, dates, season of life, your data"]];
+const MORE=[["texts","Text starters","Messages ready to send: encourage, thank, pray, flirt"],["grat","Thankful for her","Notice one thing a day, then tell her"],["stop","Stop doing","The small things that wear her down, one at a time"],["habits","My habits","Small things you do for her regularly, with reminders"],["christ","Love like Christ","Seven lessons on loving her as Christ loves the church"],["learn","What I'm learning about her","Everything Cherish has noticed, in one place"],["lovemap","Love map","How well do you know her world right now?"],["tot","This or that","Learn what she prefers, one quick question at a time"],["gifts","Gift list","Ideas, occasions and what she loved"],["moods","Moods and signals","Log what you notice, get ideas, and learn what helps her"],["mentors","Mentor wisdom","Videos from husbands married 30+ years, and finding a mentor of your own"],["faith","Prayer and devotions","Devotional series, praying for her, and a monthly check on how you're going"],["dategen","Date night ideas","Find a date by budget, place and season, then plan it"],["seasons","Seasons of life","Short courses: pregnancy, after the birth, loss, menopause and more"],["load","The mental load","See the jobs she carries, and choose which ones you'll own"],["listen","Fix it or listen?","The one question that changes most conversations"],["pause","Pause and repair","Cool-down timer, apology builder, coming back together"],["checkin","Weekly check-in","A 10-minute guided talk for the two of you"],["cycle","Cycle support","Know her season of the month and how to help"],["install","Install and back up","Put Cherish on your home screen and keep a safe copy"],["setup","Her details and settings","Names, dates, season of life, your data"]];
 V.more=()=>{
   if(view.sub==="seasons"&&view.arg)return SUB.seasons();
   if(view.sub==="faith"&&view.arg)return SUB.faith();
@@ -1018,7 +1039,8 @@ function giftSheet(occ,title,wishId){
 }
 SUB.gifts=()=>giftView("");
 const fileItems=()=>FILE_SECTIONS.flatMap(([k])=>(S.file[k]||[]).map(x=>({...x,sec:k})));
-const followDue=()=>fileItems().filter(x=>x.follow&&!x.asked&&daysTo(parse(x.follow))<=0&&daysTo(parse(x.follow))>=-3);
+const followDue=()=>fileItems().filter(x=>{if(!x.follow||x.asked)return false;const n=daysTo(parse(x.follow));return n>=-3&&(n<0||(n===0&&new Date().getHours()>=17))});
+const preDue=()=>fileItems().filter(x=>{if(!x.follow||x.asked)return false;const n=daysTo(parse(x.follow));return (n===1&&!x.pre1)||(n===0&&!x.pre0&&new Date().getHours()<17)});
 const lmStale=d=>daysTo(parse(d))<-180;
 function lmStatus(){const known=LOVEMAP.filter((_,i)=>S.lmap[i]&&S.lmap[i].a&&!lmStale(S.lmap[i].d)).length,ask=LOVEMAP.filter((_,i)=>S.lmap[i]&&S.lmap[i].ask).length;
   return `${known} of ${LOVEMAP.length} known${ask?` · ${ask} to ask her`:""}`}
@@ -1119,6 +1141,31 @@ ${ask.length?`<section class="card"><h3>To ask her</h3><p class="hint">Try "Woul
 ${got.length?`<section class="card"><h3>What pleases her</h3><ul class="list">${got.map(i=>{const x=S.tot[i];return `<li style="display:block"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span><strong>${esc(totLabel(i,x.p))}</strong><br><span class="hint">${x.p==="both"?esc(TOT[i][0])+" or "+esc(TOT[i][1].toLowerCase()):"over "+esc(totLabel(i,x.p==="a"?"b":"a").toLowerCase())}</span></span>${x.ok?`<span class="pill" style="flex:none">She said</span>`:`<span class="pill" style="opacity:.6;flex:none">My guess</span>`}</div>
 ${x.ok?"":`<div class="row" style="margin-top:6px"><span class="hint">Asked her?</span><button class="btn sm" data-a="totok" data-i="${i}" data-v="${x.p}">Right</button><button class="btn sm" data-a="totre" data-i="${i}">Wrong</button></div>`}</li>`}).join("")}</ul></section>`:""}`;
 };
+const smsHref=t=>"sms:"+(S.herPhone||"").replace(/[^\d+]/g,"")+(isIOS?"&":"?")+"body="+encodeURIComponent(t);
+SUB.texts=()=>{const c=view.tc&&TEXTS[view.tc]?view.tc:"check";
+  return `<h1 style="margin:6px 0 6px">Text starters</h1><p class="hint">Tap Send to open your messages with it ready to go. Change the words to sound like you.</p>
+<div class="chips scrollchips" style="margin:0 -16px 12px">${Object.entries(TEXTS).map(([k,[l]])=>`<button class="chipb ${k===c?"on":""}" data-a="tcat" data-k="${k}">${l}</button>`).join("")}</div>
+<section class="card"><ul class="list">${TEXTS[c][1].map(t=>`<li style="display:block"><p style="margin:0 0 8px">${esc(t)}</p><div class="row"><a class="btn sm pri" href="${smsHref(t)}">Send</a><button class="btn sm" data-a="tcopy" data-t="${esc(t)}">Copy</button></div></li>`).join("")}</ul></section>
+<details class="card"><summary><strong>${her()}'s mobile number</strong> <span class="hint">${S.herPhone?esc(S.herPhone):"optional"}</span></summary><p class="hint">Add it so Send goes straight to her. It stays on this phone.</p><form id="phF" class="addrow"><input id="phN" type="tel" inputmode="tel" value="${esc(S.herPhone||"")}" placeholder="04xx xxx xxx" aria-label="Her mobile number"><button class="btn sm pri" type="submit">Save</button></form></details>`;
+};
+SUB.stop=()=>{
+  const f=S.stop.find(x=>x.st==="focus"),list=S.stop.filter(x=>x.st==="list"),fixed=S.stop.filter(x=>x.st==="fixed"),have=new Set(S.stop.map(x=>x.t));
+  return `<h1 style="margin:6px 0 6px">Stop doing</h1><p class="hint">Loving her well is partly about the small things that wear her down. Be honest, or better, ask her. Then work on one at a time.</p>
+${f?`<section class="card hero" style="padding:20px"><div class="lbl">Working on this month</div><h2 style="margin:8px 0 12px">Stop: ${esc(f.t.charAt(0).toLowerCase()+f.t.slice(1))}</h2><p style="margin:0 0 12px;opacity:.9">Since ${fmt(parse(f.d))}. Ask her in a few weeks if she's noticed a difference.</p><div class="row"><button class="btn pri" data-a="stfix" data-id="${f.id}">I've changed this</button><button class="btn lite" data-a="stback" data-id="${f.id}">Not now</button></div></section>`
+:`<section class="card"><p>${list.length?"Choose one to work on this month.":"Add the things you know bother her, then pick one to work on."}</p></section>`}
+${list.length?`<section class="card"><h3>My list</h3><ul class="list">${list.map(x=>`<li><span>${esc(x.t)}</span><span class="row" style="flex-wrap:nowrap">${f?"":`<button class="btn sm pri" data-a="stfocus" data-id="${x.id}">Work on this</button>`}<button class="x" aria-label="Remove" data-a="stdel" data-id="${x.id}">×</button></span></li>`).join("")}</ul></section>`:""}
+<section class="card"><h3>Add to my list</h3><div class="ask"><strong>Ask her</strong><p>"Is there a small thing I do that gets on your nerves? I'd really like to know."</p></div>
+<form id="stopF" class="addrow"><input id="stopT" placeholder="Something to stop doing" aria-label="Something to stop doing"><button class="btn sm pri" type="submit">Add</button></form>
+<h4 style="margin:16px 0 4px">Common ones</h4><ul class="list">${STOPS.filter(t=>!have.has(t)).map(t=>`<li><span>${esc(t)}</span><button class="btn sm" data-a="stadd" data-t="${esc(t)}">Add</button></li>`).join("")}</ul></section>
+${fixed.length?`<section class="card"><h3>Changed</h3><ul class="list">${fixed.map(x=>`<li><span>${esc(x.t)}<br><span class="hint">${fmt(parse(x.fixed))}</span></span><span class="pill">Done</span></li>`).join("")}</ul></section>`:""}`;
+};
+SUB.grat=()=>`<h1 style="margin:6px 0 6px">Thankful for her</h1><p class="hint">Most wives say they feel unnoticed more than unloved. Write down one thing each day, then tell her.</p>
+<section class="card"><form id="gratF2" class="addrow" style="margin:0"><input id="grT2" placeholder="Something she did today" aria-label="Something she did"><button class="btn sm pri" type="submit">Add</button></form></section>
+${S.grat.length?`<section class="card"><ul class="list">${S.grat.slice().reverse().map(x=>`<li><span>${esc(x.t)}<br><span class="hint">${fmt(parse(x.d))}</span></span><span class="row" style="flex-wrap:nowrap">${x.told?`<span class="pill">Told her</span>`:`<button class="btn sm" data-a="gtold" data-id="${x.id}">I told her</button>`}<button class="x" aria-label="Remove" data-a="gdelg" data-id="${x.id}">×</button></span></li>`).join("")}</ul></section>`:""}`;
+function momentCard(){const h=new Date().getHours(),m=MOMENTS.find(x=>h>=x[0]&&h<x[1]);if(!m)return "";const t=m[3][dayNo()%m[3].length];
+  return `<section class="card moment"><div class="lbl">${m[2]}</div><p style="margin:4px 0 0">${t}</p>${/text/i.test(t)?`<button class="btn sm" data-a="sub" data-v="texts" data-go="more" style="margin-top:10px">Text ideas</button>`:""}</section>`}
+function gratCard(){if(new Date().getHours()<17||S.grat.some(x=>x.d===ymd(today())))return "";
+  return `<section class="card"><div class="lbl">Before the day ends</div><p style="margin:4px 0 0">What did ${her()} do today that you're thankful for?</p><form id="gratF" class="addrow"><input id="grT" placeholder="She…" aria-label="Something she did today"><button class="btn sm pri" type="submit">Save</button></form></section>`}
 SUB.setup=()=>V.setup()+`<section class="card"><h3>Your data</h3><p class="hint">Everything is stored on this device only. Make a backup before you change phones. Clearing can't be undone.</p><div class="row"><button class="btn" data-a="sub" data-v="install">Back up or restore</button><button class="btn" data-a="wipe">Clear all data</button></div></section>`;
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 const installed=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
@@ -1171,8 +1218,8 @@ function capSheet(sec){
   openSheet(`<h2>Save something about ${her()}</h2><p class="hint">"I love that scarf." "Her friend Jess is having a hard time." Get it down now.</p>
 <form id="capF"><label for="capT">What did she say or what did you notice?</label><textarea id="capT" required></textarea>
 <label for="capS">Where does it go?</label><select id="capS">${FILE_SECTIONS.map(([k,t])=>`<option value="${k}" ${k===(sec||"wish")?"selected":""}>${t}</option>`).join("")}</select>
-<label for="capF2">Remind me to ask her how it went (optional)</label><input id="capF2" type="date" min="${ymd(new Date())}" value="">
-<p class="hint" style="margin:4px 0 0">For things like an interview, a doctor's visit or a hard conversation. Cherish reminds you on the day.</p>
+<label for="capF2">When is it? (optional)</label><input id="capF2" type="date" min="${ymd(new Date())}" value="">
+<p class="hint" style="margin:4px 0 0">For an interview, a doctor's visit or a hard conversation. Cherish reminds you to encourage her before, and to ask how it went after.</p>
 <div class="row" style="margin-top:14px"><button class="btn pri" type="submit">Save</button><button class="btn" type="button" data-a="close">Cancel</button></div></form>`);
 }
 function dateSheet(){
@@ -1195,7 +1242,10 @@ document.addEventListener("submit",e=>{
   if(e.target.classList.contains("ladd")){const inp=e.target.querySelector("input"),t=inp.value.trim();if(!t)return;S.loadx.push({k:"x-"+uid(),t,cat:e.target.dataset.cat});save();const y=scrollY;render();scrollTo(0,y);toast("Job added");return}
   if(id==="setupF"){Object.assign(S,{her:$("#s-her").value.trim(),me:$("#s-me").value.trim(),bday:$("#s-bday").value,anniv:$("#s-anniv").value,stage:$("#s-stage").value,love:[...document.querySelectorAll("input[name=love]:checked")].map(x=>x.value)});
     const first=!S.setup;S.setup=true;save();view.sub=null;if(first){location.hash="#today"}else{location.hash="#more";toast("Saved")}render()}
-  if(id==="capF"){const t=$("#capT").value.trim(),f=$("#capF2").value;let s=$("#capS").value;if(!t)return;if(f&&s==="wish")s="coming";(S.file[s]=S.file[s]||[]).push({id:uid(),t,d:ymd(new Date()),follow:f||null,asked:false});save();closeSheet();toast(f?"Saved. Cherish will remind you to ask.":"Saved to her file");render()}
+  if(id==="capF"){const t=$("#capT").value.trim(),f=$("#capF2").value;let s=$("#capS").value;if(!t)return;if(f&&s==="wish")s="coming";(S.file[s]=S.file[s]||[]).push({id:uid(),t,d:ymd(new Date()),follow:f||null,asked:false});save();closeSheet();toast(f?"Saved. Cherish will remind you before and after.":"Saved to her file");render()}
+  if(id==="gratF"||id==="gratF2"){const t=$(id==="gratF"?"#grT":"#grT2").value.trim();if(!t)return;S.grat.push({id:uid(),t,d:ymd(new Date()),told:false});save();toast("Saved. Tell her sometime this week.");const y=scrollY;render();scrollTo(0,y);return}
+  if(id==="stopF"){const t=$("#stopT").value.trim();if(!t)return;S.stop.push({id:uid(),t,d:ymd(new Date()),st:"list"});save();const y=scrollY;render();scrollTo(0,y);return}
+  if(id==="phF"){S.herPhone=$("#phN").value.trim();save();toast("Saved");render();return}
   if(id==="habF"){const hid=e.target.dataset.id,v={t:$("#hbt").value.trim(),f:$("#hbf").value,day:+$("#hbd").value,time:$("#hbm").value};if(!v.t)return;
     const h=hid&&S.habits.find(x=>x.id===hid);if(h)Object.assign(h,v);else S.habits.push({id:uid(),...v,done:[],since:ymd(today())});save();closeSheet();toast(h?"Saved":"Habit added. It'll show on Today when it's due.");render();return}
   if(id==="howF"){const it=(S.file[e.target.dataset.s]||[]).find(x=>x.id===e.target.dataset.id);if(it){it.asked=true;const h=$("#howT").value.trim();if(h)it.how=h}save();closeSheet();toast("Good on you for asking");render();return}
@@ -1283,6 +1333,17 @@ document.addEventListener("click",e=>{
     learnlove(){if(!S.love.includes(b.dataset.k))S.love.push(b.dataset.k);save();toast("Added to your picks");render()},
     lmsave(){const i=+b.dataset.i,a=$("#lma").value.trim();if(!a){toast("Write your answer first, or tap \"Not sure\"");return}S.lmap[i]={a,d:ymd(new Date()),ask:false};save();toast("Saved");render()},
     lmask(){const i=+b.dataset.i;S.lmap[i]={...(S.lmap[i]||{}),ask:true};save();toast("Added to \"To ask her\"");render()},
+    tcat(){view.tc=b.dataset.k;render()},
+    tgo(){view.sub="texts";view.tc=b.dataset.k;view.arg=null;view.lesson=null;if(route()!=="more"){keepSub=true;location.hash="#more"}else{render();scrollTo(0,0)}},
+    tcopy(){navigator.clipboard&&navigator.clipboard.writeText(b.dataset.t).then(()=>toast("Copied"),()=>toast("Couldn't copy"))},
+    fpre(){const it=(S.file[b.dataset.s]||[]).find(x=>x.id===b.dataset.id);if(it){it[b.dataset.k]=true;save()}render()},
+    gtold(){const g=S.grat.find(x=>x.id===b.dataset.id);if(g){g.told=true;save();toast("Good on you")}const y=scrollY;render();scrollTo(0,y)},
+    gdelg(){S.grat=S.grat.filter(x=>x.id!==b.dataset.id);save();const y=scrollY;render();scrollTo(0,y)},
+    stadd(){S.stop.push({id:uid(),t:b.dataset.t,d:ymd(new Date()),st:"list"});save();const y=scrollY;render();scrollTo(0,y)},
+    stdel(){S.stop=S.stop.filter(x=>x.id!==b.dataset.id);save();const y=scrollY;render();scrollTo(0,y)},
+    stfocus(){S.stop.forEach(x=>{if(x.st==="focus")x.st="list"});const x=S.stop.find(x=>x.id===b.dataset.id);x.st="focus";x.d=ymd(new Date());save();render();scrollTo(0,0)},
+    stback(){const x=S.stop.find(x=>x.id===b.dataset.id);x.st="list";save();render()},
+    stfix(){const x=S.stop.find(x=>x.id===b.dataset.id);x.st="fixed";x.fixed=ymd(new Date());save();toast("Well done. Pick the next one when you're ready.");render()},
     hadd(){const g=b.dataset.g;if(g!=null){const x=HABITS[+g][1][+b.dataset.i];habitSheet({t:x[0],f:x[1],day:x[2],time:x[3]})}else habitSheet({f:"daily",day:1,time:""})},
     hedit(){const h=S.habits.find(x=>x.id===b.dataset.id);if(h)habitSheet(h)},
     hdel(){S.habits=S.habits.filter(x=>x.id!==b.dataset.id);save();closeSheet();toast("Habit removed");render()},
