@@ -98,6 +98,35 @@ fieldset.chips legend{font-weight:600;font-size:15px;padding:0;margin-bottom:4px
 .checkrow input{width:22px;height:22px;min-height:22px;flex:none;margin:1px 0 0;accent-color:var(--coral)}
 .checkrow input:checked+span{text-decoration:line-through;color:var(--mute)}.nostrike .checkrow input:checked+span{text-decoration:none;color:inherit}.alert a,.ask a{color:var(--coral);font-weight:700}
 .lesson p{font-size:17px}
+#lock{position:fixed;inset:0;z-index:100;background:var(--wine);color:var(--onwine);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 20px);text-align:center;overflow:auto}
+body.locked>*:not(#lock),body.cover>*:not(#lock){visibility:hidden}
+body.cover{background:var(--wine)}
+#lock h1{font-family:Fraunces,serif;font-size:30px;margin:10px 0 4px;color:inherit}
+#lock .lk-sub{margin:0;opacity:.85;font-size:17px;max-width:320px}
+.lk-dots{display:flex;gap:14px;justify-content:center;margin:20px 0 8px;min-height:30px;align-items:center}
+.lk-dots i{width:14px;height:14px;border-radius:50%;border:2px solid currentColor;display:block}.lk-dots i.f{background:currentColor}
+.lk-dots b{font-size:26px;width:34px;font-weight:400}
+.lk-err{min-height:24px;color:#ffd3cb;font-weight:600;margin:6px 0}
+.lk-pad{display:grid;grid-template-columns:repeat(3,76px);gap:14px;justify-content:center}
+.lk-pad button,.lk-sym button{border:0;background:rgba(255,255,255,.13);color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.lk-pad button{width:76px;height:76px;border-radius:50%;font:600 28px Figtree,sans-serif}
+.lk-pad button:active,.lk-sym button:active{background:rgba(255,255,255,.3)}
+.lk-pad .lk-blank{visibility:hidden}.lk-pad .lk-small{font-size:16px;background:none}
+.lk-sym{display:grid;grid-template-columns:repeat(4,66px);gap:12px;justify-content:center}
+.lk-sym button{height:66px;border-radius:18px;font-size:32px}
+.lk-pat{width:min(280px,80vw);height:min(280px,80vw);touch-action:none;display:block;margin:6px auto}
+.lk-pat circle{fill:rgba(255,255,255,.35);transition:fill .1s}.lk-pat circle.on{fill:#fff}
+#lock form{width:100%;max-width:320px;margin-top:18px;text-align:left}
+#lock label{color:inherit;opacity:.9}
+#lock input{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.35);color:#fff}
+#lock input::placeholder{color:rgba(255,255,255,.55)}
+#lock .btn.pri{background:var(--coral)}
+.lk-link{background:none;border:0;color:inherit;opacity:.85;text-decoration:underline;font:inherit;margin-top:18px;cursor:pointer;padding:8px}
+.lk-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.lk-row .btn{background:rgba(255,255,255,.15);color:#fff;border-color:transparent}
+.shake{animation:lkshake .35s}
+@keyframes lkshake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+@media (prefers-reduced-motion:reduce){.shake{animation:none}}
 [hidden]{display:none!important}
 .mgh{margin:20px 4px 8px;font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);font-family:Figtree}
 .plist{margin:8px 0 0;padding:0;list-style:none}.plist li{padding:6px 0;border-bottom:1px solid var(--line)}.plist li:last-child{border-bottom:0}
@@ -127,6 +156,7 @@ details.card summary{cursor:pointer;min-height:32px;list-style-position:inside}
 </style>
 </head>
 <body>
+<div id="lock" hidden role="dialog" aria-modal="true" aria-label="Cherish is locked"></div>
 <div class="app" id="app"><h1>Cherish</h1><p>Loading…</p></div>
 <nav class="tabs" id="tabs" hidden><div class="in">
 <a class="tab" href="#today" data-t="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Today</a>
@@ -499,7 +529,7 @@ thanks:["Thank you",["Thank you for everything you did today. I noticed.","Thank
 sorry:["Sorry",["I'm sorry about earlier. I was wrong to speak to you like that.","I've been thinking about this morning. I'm sorry. Can we talk tonight?","I'm sorry. You didn't deserve that. I love you."]]
 };
 const TODAY_PARTS=[["plan","This week's plan"],["moment","Moments through the day"],["habits","Habits due today"],["grat","Evening thankful prompt"],["moods","How does she seem?"],["pray","Pray for her"],["bro","Brother check-in"],["course","Next course lesson"],["cycle","Her cycle"],["coming","Coming up"],["load","Mental load"],["stop","Stop doing focus"],["know","Love map and This or that"],["help","Need help right now?"]];
-const MORE_GROUPS=[["This week",["plan","habits","checkin","dategen","gifts"]],["Know her",["askher","learn","lovemap","tot","moods","cycle"]],["Serve her",["load","stop","texts","grat","listen","pause"]],["Grow",["christ","faith","brother","mentors","seasons"]],["Hard times",["hard"]],["Settings",["show","install","setup"]]];
+const MORE_GROUPS=[["This week",["plan","habits","checkin","dategen","gifts"]],["Know her",["askher","learn","lovemap","tot","moods","cycle"]],["Serve her",["load","stop","texts","grat","listen","pause"]],["Grow",["christ","faith","brother","mentors","seasons"]],["Hard times",["hard"]],["Settings",["show","lock","install","setup"]]];
 const HERLANGS={words:"Kind words: hearing what he loves and appreciates about me",time:"Time together: his full attention, phone away",gifts:"Thoughtful gifts: little things that show he was thinking of me",help:"Practical help: him taking things off my plate",touch:"Affection: hugs, holding hands, being close"};
 const LMYOU=["Who is your closest friend right now?","What is stressing you most at the moment?","What are you most looking forward to?","What's your biggest worry about the family right now?","What's a dream you haven't told many people about?","What do you do to relax when you get the chance?","Who in your life is hard for you at the moment?","What's your favourite meal right now?","What song, show or book are you into at the moment?","What would your perfect Saturday look like?","What's something you're proud of this year?","What do you wish you had more time for?","Which of your friends is going through a hard time?","What's your favourite memory of the two of you?","What's the best gift you've ever received?","What's a fear you carry?","What are you praying about these days?","What drains you most in a normal week?","What gives you energy?","What's something you'd love to learn or try?","Where would you most like to travel?","How did your faith become your own?","What did you want to be when you were young?","Who has shaped your life the most?","What from your childhood still shapes you today?","What makes you laugh the most?","How do you like to be comforted when you're sad?","What do you wish he understood better about you?","What's a small thing that really annoys you?","What would make this a great year for you?"];
 const TOTHER={1:[0,"A night out you know about ahead"],2:["He tries to fix the problem","He just listens"],8:[0,"A quiet birthday with him"],9:["He plans the date","You plan it together"],12:[0,"Time out with him"],14:["He asks before helping","He just jumps in and helps"],17:["He makes the bookings and decisions","He checks with you first"],21:["Being left to rest when you're sick","Being fussed over when you're sick"],23:[0,"He cooks while you rest"]};
@@ -763,7 +793,7 @@ ${(()=>{const nx=occasions().find(x=>x.days<=60);const n=S.gifts.filter(g=>g.st!
 <section class="card"><h3>Remember the hard days too</h3><p class="hint">The anniversary of a loss, a parent's passing, a miscarriage. Add them and mark "go gently" so you're ready.</p></section>`;
 };
 
-const MORE=[["hard","When it's hard","Drifting, conflict, porn, anger and broken trust. Where to get help."],["plan","Sunday planner","Five minutes to plan the week with her in mind"],["askher","Ask her","Send her a few questions. Her answers come back to you."],["show","Today settings","Choose which parts of Today you see"],["texts","Text starters","Messages ready to send: encourage, thank, pray, flirt"],["grat","Thankful for her","Notice one thing a day, then tell her"],["stop","Stop doing","The small things that wear her down, one at a time"],["habits","My habits","Small things you do for her regularly, with reminders"],["christ","Love like Christ","Seven lessons on loving her as Christ loves the church"],["learn","What I'm learning about her","Everything Cherish has noticed, in one place"],["lovemap","Love map","How well do you know her world right now?"],["tot","This or that","Learn what she prefers, one quick question at a time"],["gifts","Gift list","Ideas, occasions and what she loved"],["moods","Moods and signals","Log what you notice, get ideas, and learn what helps her"],["mentors","Mentor wisdom","Videos from husbands married 30+ years, and finding a mentor of your own"],["brother","Check in with a brother","One honest text a week to a man you trust"],["faith","Prayer and devotions","Devotional series, praying for her, and a monthly check on how you're going"],["dategen","Date night ideas","Find a date by budget, place and season, then plan it"],["seasons","Seasons of life","Short courses: pregnancy, after the birth, loss, menopause and more"],["load","The mental load","See the jobs she carries, and choose which ones you'll own"],["listen","Fix it or listen?","The one question that changes most conversations"],["pause","Pause and repair","Cool-down timer, apology builder, coming back together"],["checkin","Weekly check-in","A 10-minute guided talk for the two of you"],["cycle","Cycle support","Know her season of the month and how to help"],["install","Install and back up","Put Cherish on your home screen and keep a safe copy"],["setup","Her details and settings","Names, dates, season of life, your data"]];
+const MORE=[["lock","Lock Cherish","Keep her file private with a code, pattern or symbols"],["hard","When it's hard","Drifting, conflict, porn, anger and broken trust. Where to get help."],["plan","Sunday planner","Five minutes to plan the week with her in mind"],["askher","Ask her","Send her a few questions. Her answers come back to you."],["show","Today settings","Choose which parts of Today you see"],["texts","Text starters","Messages ready to send: encourage, thank, pray, flirt"],["grat","Thankful for her","Notice one thing a day, then tell her"],["stop","Stop doing","The small things that wear her down, one at a time"],["habits","My habits","Small things you do for her regularly, with reminders"],["christ","Love like Christ","Seven lessons on loving her as Christ loves the church"],["learn","What I'm learning about her","Everything Cherish has noticed, in one place"],["lovemap","Love map","How well do you know her world right now?"],["tot","This or that","Learn what she prefers, one quick question at a time"],["gifts","Gift list","Ideas, occasions and what she loved"],["moods","Moods and signals","Log what you notice, get ideas, and learn what helps her"],["mentors","Mentor wisdom","Videos from husbands married 30+ years, and finding a mentor of your own"],["brother","Check in with a brother","One honest text a week to a man you trust"],["faith","Prayer and devotions","Devotional series, praying for her, and a monthly check on how you're going"],["dategen","Date night ideas","Find a date by budget, place and season, then plan it"],["seasons","Seasons of life","Short courses: pregnancy, after the birth, loss, menopause and more"],["load","The mental load","See the jobs she carries, and choose which ones you'll own"],["listen","Fix it or listen?","The one question that changes most conversations"],["pause","Pause and repair","Cool-down timer, apology builder, coming back together"],["checkin","Weekly check-in","A 10-minute guided talk for the two of you"],["cycle","Cycle support","Know her season of the month and how to help"],["install","Install and back up","Put Cherish on your home screen and keep a safe copy"],["setup","Her details and settings","Names, dates, season of life, your data"]];
 V.more=()=>{
   if(view.sub==="seasons"&&view.arg)return SUB.seasons();
   if(view.sub==="faith"&&view.arg)return SUB.faith();
@@ -1350,6 +1380,104 @@ ${f.length?`<p class="hint" style="margin-top:10px">Cherish will add:<br>${f.map
 :`<section class="card"><h3>Who will you ask?</h3><ul class="plist"><li>A man you'd be honest with about your marriage, and who'll be honest back.</li><li>Married, and loves his wife well.</li><li>Ask him: "Would you check in with me each week about how I'm going as a husband? I'll do the same for you."</li></ul>${setup}</section>`}
 ${B.sent.length?`<p class="hint">You've checked in ${B.sent.length} ${B.sent.length===1?"week":"weeks"}.</p>`:""}`;
 };
+/* ---------- lock ---------- */
+const LKEY="cherish.lock",LFKEY="cherish.lockf";
+const LSYM=[["❤️","Heart"],["💍","Ring"],["✝️","Cross"],["☕","Coffee"],["🌅","Sunrise"],["🌙","Moon"],["⭐","Star"],["🌸","Flower"],["🏠","Home"],["🕊️","Dove"],["⚓","Anchor"],["🎵","Music"]];
+const LTYPES=[["pin","A code","4 to 6 numbers"],["pattern","A pattern","Join at least four dots with your finger"],["sym","Four symbols","Tap four pictures in order. Make them your story: the ring, the coffee where you met, the home you made."],["word","A question about you two","Like \"Where did we have our first date?\" Choose something your friends couldn't guess."]];
+const LNAME={pin:"code",pattern:"pattern",sym:"symbols",word:"answer"};
+let LK=null;try{LK=JSON.parse(localStorage.getItem(LKEY))}catch(e){}
+let lk={on:false},BIO=false,lkQuiet=0,hidAt=0;
+const lockOn=()=>!!(LK&&LK.h);
+const lkSave=()=>{if(LK)localStorage.setItem(LKEY,JSON.stringify(LK));else localStorage.removeItem(LKEY)};
+const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const unb64=t=>Uint8Array.from(atob(t.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+async function lkHash(salt,sec){return b64(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(salt+"|"+sec)))}
+const lkNorm=v=>v.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+const lkF=()=>{try{return JSON.parse(localStorage.getItem(LFKEY))||{n:0}}catch(e){return {n:0}}};
+const lkWait=()=>{const f=lkF();return f.until&&f.until>Date.now()?Math.ceil((f.until-Date.now())/1000):0};
+const bioName=(/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))?"Face ID":"face or fingerprint";
+(async()=>{try{BIO=!!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(e){}if(view.sub==="lock")render()})();
+async function bioSet(){const c=await navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{name:"Cherish"},user:{id:rnd(16),name:"Cherish lock",displayName:"Cherish lock"},pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required"},timeout:60000,attestation:"none"}});LK.bio=b64(c.rawId);lkSave()}
+function lkBio(){if(!LK||!LK.bio||lk.busy)return;lk.busy=true;
+  navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:[{type:"public-key",id:unb64(LK.bio),transports:["internal"]}],userVerification:"required",timeout:60000}})
+  .then(()=>{lk.busy=false;lkPass()}).catch(()=>{lk.busy=false;lkQuiet=Date.now()+1500;if(lk.tapped){lk.err=`${bioName} didn't work. Use your ${LNAME[LK.t]}.`;lockRender()}})}
+function lockShow(mode,o={}){lk={on:true,mode,t:o.t||(LK&&LK.t),buf:[],err:"",first:null,q:"",then:o.then||null};
+  $("#lock").hidden=false;document.body.classList.add("locked");document.body.classList.remove("cover");closeSheet();lockRender();
+  if(mode==="unlock"&&LK.bio&&!document.hidden)setTimeout(lkBio,300)}
+function lockHide(){lk.on=false;$("#lock").hidden=true;$("#lock").innerHTML="";document.body.classList.remove("locked");lkQuiet=Date.now()+2000}
+function lkPass(){localStorage.removeItem(LFKEY);const t=lk.then;lockHide();if(t)t()}
+function lkTitle(){const m=lk.mode,t=lk.t;
+  if(m==="unlock")return ["Cherish",t==="pin"?"Enter your code":t==="pattern"?"Draw your pattern":t==="sym"?"Tap your four symbols":esc(LK.q)];
+  if(m==="verify")return ["First, unlock",t==="pin"?"Enter your current code":t==="pattern"?"Draw your current pattern":t==="sym"?"Tap your current symbols":esc(LK.q)];
+  if(m==="set1")return [t==="pin"?"Choose a code":t==="pattern"?"Draw a pattern":t==="sym"?"Pick four symbols":"Your question",t==="pin"?"4 to 6 numbers you'll remember":t==="pattern"?"Join at least four dots":t==="sym"?"In an order that means something to you":"Write a question only you can answer, and the answer"];
+  return ["Once more",t==="pin"?"Enter the code again":t==="pattern"?"Draw it again":t==="sym"?"Tap them again, in the same order":"Type the answer again"]}
+function lockRender(){if(!lk.on)return;const el=$("#lock"),t=lk.t,m=lk.mode,wait=(m==="unlock"||m==="verify")?lkWait():0,[h,sub]=lkTitle();
+  let body="";
+  if(lk.forgot){el.innerHTML=lk.forgot===2?`<h1>Erase Cherish?</h1><p class="lk-sub">Everything in Cherish on this phone will be deleted: her file, dates, prayers and notes. This can't be undone.</p><div class="lk-row"><button class="btn pri" data-l="erase">Yes, erase it all</button><button class="btn" data-l="back">Go back</button></div>`
+    :`<h1>Forgot it?</h1><p class="lk-sub">There's no way around the lock. That's what keeps her file private.</p><p class="lk-sub" style="margin-top:12px">You can erase Cherish on this phone and start again. If you made a backup, you can restore it afterwards in More, Install and back up.</p><div class="lk-row"><button class="btn" data-l="back">Try again</button><button class="btn" data-l="forgot2">Erase Cherish</button></div>`;return}
+  if(wait){body=`<p class="lk-err">Too many tries. Wait ${wait} ${wait===1?"second":"seconds"}.</p>`;setTimeout(()=>{if(lk.on&&lk.mode===m)lockRender()},1000)}
+  else if(t==="pin"){const n=m==="set1"?Math.max(4,lk.buf.length):m==="set2"?lk.first.length:LK.n;
+    body=`<div class="lk-dots" aria-live="polite" aria-label="${lk.buf.length} entered">${Array.from({length:n},(_,i)=>`<i class="${i<lk.buf.length?"f":""}"></i>`).join("")}</div><p class="lk-err" role="alert">${lk.err}</p>
+<div class="lk-pad">${[1,2,3,4,5,6,7,8,9].map(d=>`<button data-l="k" data-v="${d}">${d}</button>`).join("")}${m==="set1"&&lk.buf.length>=4?`<button class="lk-small" data-l="pnext">Next</button>`:`<button class="lk-blank" tabindex="-1" aria-hidden="true"></button>`}<button data-l="k" data-v="0">0</button><button class="lk-small" data-l="del" aria-label="Delete">⌫</button></div>`}
+  else if(t==="pattern"){body=`<p class="lk-err" role="alert">${lk.err}</p><svg id="lkpat" class="lk-pat" viewBox="0 0 300 300" role="img" aria-label="Pattern grid"><polyline class="ln" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".75" points=""/>${Array.from({length:9},(_,i)=>`<circle data-d="${i}" cx="${50+100*(i%3)}" cy="${50+100*Math.floor(i/3)}" r="13"/>`).join("")}</svg>`}
+  else if(t==="sym"){const show=m==="set1"||m==="set2";
+    body=`<div class="lk-dots" aria-live="polite" aria-label="${lk.buf.length} of 4 chosen">${[0,1,2,3].map(i=>i<lk.buf.length?(show?`<b>${LSYM[lk.buf[i]][0]}</b>`:`<i class="f"></i>`):`<i></i>`).join("")}</div><p class="lk-err" role="alert">${lk.err}</p>
+<div class="lk-sym">${LSYM.map(([e,n],i)=>`<button data-l="s" data-v="${i}" aria-label="${n}">${e}</button>`).join("")}</div><div class="lk-row" style="margin-top:12px"><button class="btn sm" data-l="del">Undo</button></div>`}
+  else{body=`<form id="lkwF">${m==="set1"?`<label for="lkq">Question</label><input id="lkq" value="${esc(lk.q)}" placeholder="Where did we have our first date?" autocomplete="off">`:""}
+<label for="lka">${m==="set1"?"Answer":"Your answer"}</label><input id="lka" autocomplete="off" autocapitalize="off" spellcheck="false" autocorrect="off">
+<p class="lk-err" role="alert">${lk.err}</p><button class="btn pri" type="submit" style="width:100%">${m==="unlock"?"Open":"Next"}</button></form>`}
+  el.innerHTML=`<svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.7-7.5-10.6A4.4 4.4 0 0 1 12 7.6a4.4 4.4 0 0 1 7.5 2.8C19.5 16.3 12 21 12 21z"/></svg><h1>${h}</h1><p class="lk-sub">${sub}</p>${body}
+${m==="unlock"?`${LK.bio?`<button class="lk-link" data-l="bio">Use ${bioName}</button>`:""}<button class="lk-link" data-l="forgot">Forgot it?</button>`:`<button class="lk-link" data-l="cancel">Cancel</button>`}`;
+  const inp=$("#lkq")||$("#lka");if(inp&&!wait)setTimeout(()=>inp.focus(),50);
+  const sv=$("#lkpat");if(sv)lkPattern(sv)}
+function lkPattern(sv){const P=Array.from({length:9},(_,i)=>[50+100*(i%3),50+100*Math.floor(i/3)]);let drawing=false,cur=null;
+  const pt=e=>{const r=sv.getBoundingClientRect();return [(e.clientX-r.left)*300/r.width,(e.clientY-r.top)*300/r.height]};
+  const draw=()=>{sv.querySelector(".ln").setAttribute("points",[...lk.buf.map(i=>P[i]),...(drawing&&cur?[cur]:[])].map(p=>p.join(",")).join(" "));sv.querySelectorAll("circle").forEach(c=>c.classList.toggle("on",lk.buf.includes(+c.dataset.d)))};
+  const hit=p=>P.forEach(([x,y],i)=>{if(lk.buf.includes(i)||Math.hypot(p[0]-x,p[1]-y)>36)return;const l=lk.buf[lk.buf.length-1];
+    if(l!=null){const ax=l%3,ay=Math.floor(l/3),bx=i%3,by=Math.floor(i/3);if((ax+bx)%2===0&&(ay+by)%2===0){const mid=(ay+by)/2*3+(ax+bx)/2;if(!lk.buf.includes(mid))lk.buf.push(mid)}}
+    lk.buf.push(i);if(navigator.vibrate)navigator.vibrate(8)});
+  sv.addEventListener("pointerdown",e=>{e.preventDefault();drawing=true;lk.buf=[];lk.err="";const er=$("#lock .lk-err");if(er)er.textContent="";sv.setPointerCapture(e.pointerId);cur=pt(e);hit(cur);draw()});
+  sv.addEventListener("pointermove",e=>{if(!drawing)return;cur=pt(e);hit(cur);draw()});
+  const up=()=>{if(!drawing)return;drawing=false;draw();if(lk.buf.length<4){if(lk.buf.length)lkFail(lk.mode==="set1"?"Join at least four dots":"That's not it",lk.mode!=="set1");return}lkSubmit(lk.buf.join("-"))};
+  sv.addEventListener("pointerup",up);sv.addEventListener("pointercancel",up)}
+function lkFail(msg,count){if(count){const f=lkF();f.n++;if(f.n>=5)f.until=Date.now()+Math.min(900,30*2**(f.n-5))*1000;localStorage.setItem(LFKEY,JSON.stringify(f))}
+  lk.err=msg;lk.buf=[];lockRender();const b=$("#lock .lk-dots")||$("#lkpat")||$("#lkwF");if(b){b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake")}if(navigator.vibrate)navigator.vibrate([40,40,40])}
+async function lkSubmit(v){const m=lk.mode;
+  if(m==="unlock"||m==="verify"){if(lkWait())return;if(await lkHash(LK.salt,v)===LK.h)lkPass();else lkFail(lkWait()?"":"That's not it",true);return}
+  if(m==="set1"){lk.first=v;lk.mode="set2";lk.buf=[];lk.err="";lockRender();return}
+  if(v!==lk.first){lk.mode="set1";lk.first=null;lkFail("They didn't match. Start again.");return}
+  const salt=b64(rnd(16));LK={t:lk.t,salt,h:await lkHash(salt,v),n:lk.t==="pin"?v.length:0,q:lk.t==="word"?lk.q:"",grace:LK&&LK.grace!=null?LK.grace:60,bio:LK&&LK.bio||null};
+  lkSave();localStorage.removeItem(LFKEY);lockHide();view.lkpick=false;toast("Cherish is locked");render()}
+$("#lock").addEventListener("click",e=>{const b=e.target.closest("[data-l]");if(!b||!lk.on)return;const a=b.dataset.l,m=lk.mode;
+  if(a==="k"){if(lkWait())return;const max=m==="set1"?6:m==="set2"?lk.first.length:LK.n;if(lk.buf.length>=max)return;lk.buf.push(b.dataset.v);lk.err="";
+    if(m!=="set1"&&lk.buf.length===max){lockRender();setTimeout(()=>lkSubmit(lk.buf.join("")),120)}else lockRender();return}
+  if(a==="s"){if(lkWait()||lk.buf.length>=4)return;lk.buf.push(+b.dataset.v);lk.err="";lockRender();if(lk.buf.length===4)setTimeout(()=>lkSubmit(lk.buf.join(",")),150);return}
+  if(a==="del"){lk.buf.pop();lockRender();return}
+  if(a==="pnext"){lkSubmit(lk.buf.join(""));return}
+  if(a==="bio"){lk.tapped=true;lkBio();return}
+  if(a==="cancel"){lockHide();render();return}
+  if(a==="forgot"){lk.forgot=1;lockRender();return}
+  if(a==="forgot2"){lk.forgot=2;lockRender();return}
+  if(a==="back"){lk.forgot=0;lockRender();return}
+  if(a==="erase"){localStorage.removeItem(KEY);localStorage.removeItem(LKEY);localStorage.removeItem(LFKEY);location.replace(location.pathname)}});
+$("#lock").addEventListener("submit",e=>{e.preventDefault();const a=lkNorm($("#lka").value);
+  if(lk.mode==="set1"){const q=$("#lkq").value.trim();lk.q=q;if(!q){lk.err="Write your question";lockRender();return}if(a.length<3){lk.err="Make the answer at least 3 letters";lockRender();$("#lkq").value=q;return}}
+  if(!a){lk.err="Type your answer";lockRender();return}lkSubmit(a)});
+document.addEventListener("visibilitychange",()=>{if(!lockOn())return;
+  if(document.hidden){hidAt=Date.now();if(!lk.on)document.body.classList.add("cover")}
+  else{document.body.classList.remove("cover");if(lk.on||lk.busy||Date.now()<lkQuiet)return;if(Date.now()-hidAt>=(LK.grace==null?60:LK.grace)*1000)lockShow("unlock")}});
+SUB.lock=()=>{
+  const intro=`<h1 style="margin:6px 0 6px">Lock Cherish</h1><p class="hint">Her file holds private things. A lock keeps them between the two of you if someone else picks up your phone.</p>`;
+  if(!lockOn()||view.lkpick)return intro+`${view.lkpick?`<p><strong>Choose a new way to unlock.</strong></p>`:""}${LTYPES.map(([k,l,d])=>`<button class="card entry" data-a="lkset" data-t="${k}"><div class="row" style="justify-content:space-between"><h3>${l}</h3><span class="chev">›</span></div><p class="hint">${d}</p></button>`).join("")}
+<p class="hint">If you forget it, the only way back in is to erase Cherish and restore a backup. Make a backup first in Install and back up.</p>`;
+  const tl=LTYPES.find(x=>x[0]===LK.t)[1];
+  return intro+`<section class="card"><h3>Locked with ${tl.charAt(0).toLowerCase()+tl.slice(1)}</h3>
+<label for="lkg">Lock again when I leave Cherish</label><select id="lkg">${[[0,"Straight away"],[60,"After 1 minute"],[300,"After 5 minutes"]].map(([v,l])=>`<option value="${v}" ${LK.grace===v?"selected":""}>${l}</option>`).join("")}</select>
+<div class="row" style="margin-top:14px"><button class="btn pri" data-a="lknow">Lock now</button><button class="btn" data-a="lkchange">Change</button><button class="btn" data-a="lkoff">Turn off</button></div></section>
+${BIO||LK.bio?`<section class="card"><h3>${bioName}</h3><p class="hint">${LK.bio?`Cherish asks for ${bioName} first. Your ${LNAME[LK.t]} still works if it fails.`:`Open Cherish with ${bioName}. Your ${LNAME[LK.t]} still works as a back-up.`}</p><button class="btn" data-a="${LK.bio?"lkbiooff":"lkbio"}">${LK.bio?"Stop using "+bioName:"Use "+bioName}</button></section>`:""}
+<p class="hint">This lock stops someone opening Cherish on your phone. It doesn't encrypt what's stored, so keep your phone itself locked too.</p>`;
+};
 SUB.setup=()=>V.setup()+`<section class="card"><h3>Your data</h3><p class="hint">Everything is stored on this device only. Make a backup before you change phones. Clearing can't be undone.</p><div class="row"><button class="btn" data-a="sub" data-v="install">Back up or restore</button><button class="btn" data-a="wipe">Clear all data</button></div></section>`;
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 const installed=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
@@ -1530,6 +1658,12 @@ document.addEventListener("click",e=>{
     broskip(){S.bro.skip=weekKey(today());save();render()},
     backupshare(){const f=new File([backupText()],"cherish-backup-"+ymd(new Date())+".json",{type:"application/json"});
       navigator.share({files:[f],title:"Cherish backup"}).then(()=>{S.backup=ymd(new Date());save();toast("Backup saved");render()},err=>{if(err&&err.name!=="AbortError")toast("Couldn't share. Try Copy as text.")})},
+    lkset(){if(lockOn()&&!view.lkpick)return;lockShow("set1",{t:b.dataset.t})},
+    lknow(){lockShow("unlock")},
+    lkchange(){lockShow("verify",{then:()=>{view.lkpick=true;render()}})},
+    lkoff(){lockShow("verify",{then:()=>{LK=null;lkSave();view.lkpick=false;toast("Lock turned off");render()}})},
+    lkbio(){bioSet().then(()=>{toast(bioName+" is on");render()}).catch(()=>toast("Couldn't set up "+bioName))},
+    lkbiooff(){LK.bio=null;lkSave();render()},
     pdel(){S.pray=S.pray.filter(y=>y.id!==b.dataset.id);save();render()},
     hset(){view.hr[+b.dataset.i]=+b.dataset.v;const y=scrollY;render();scrollTo(0,y)},
     hsave(){if(view.hr.some(v=>!v)){toast("Answer each one first");return}const g=$("#hgrow").value;const rec={m:ym(),r:view.hr.slice(),g:g===""?null:+g};
@@ -1607,15 +1741,15 @@ document.addEventListener("click",e=>{
     cysave(){S.cycle={start:$("#cy1").value,len:Math.min(40,Math.max(20,+$("#cy2").value||28))};save();toast("Saved");render()},
     cyclear(){S.cycle={start:"",len:28};save();render()},
     wipe(){openSheet(`<h2>Clear everything?</h2><p>This removes her file, dates, check-ins and settings from this device. It can't be undone.</p><div class="row"><button class="btn pri" data-a="wipeyes">Yes, clear it all</button><button class="btn" data-a="close">Keep my data</button></div>`)},
-    wipeyes(){S=blank();save();closeSheet();view.sub=null;location.hash="#today";render()}
+    wipeyes(){S=blank();save();LK=null;lkSave();closeSheet();view.sub=null;location.hash="#today";render()}
   }[a]||(()=>{}))();
 });
 $("#fab").addEventListener("click",()=>capSheet());
 document.addEventListener("input",e=>{if(e.target.id==="capF2"&&e.target.value){const sel=$("#capS");if(sel&&sel.value==="wish")sel.value="coming"}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
 let keepSub=false,reg=null;
-addEventListener("hashchange",()=>{if(!keepSub){view.sub=null}keepSub=false;render();scrollTo(0,0)});
-document.addEventListener("change",e=>{if(e.target.dataset.hide){const k=e.target.dataset.hide;S.hide=e.target.checked?S.hide.filter(x=>x!==k):[...new Set([...S.hide,k])];save();return}if(e.target.dataset.chk!=null){const p=prog(view.arg),i=+e.target.dataset.chk;p.checks=e.target.checked?[...new Set([...p.checks,i])]:p.checks.filter(x=>x!==i);save();return}if(e.target.id==="restoreF"&&e.target.files[0]){e.target.files[0].text().then(restoreFrom);e.target.value=""}});
+addEventListener("hashchange",()=>{if(!keepSub){view.sub=null;view.lkpick=false}keepSub=false;render();scrollTo(0,0)});
+document.addEventListener("change",e=>{if(e.target.dataset.hide){const k=e.target.dataset.hide;S.hide=e.target.checked?S.hide.filter(x=>x!==k):[...new Set([...S.hide,k])];save();return}if(e.target.dataset.chk!=null){const p=prog(view.arg),i=+e.target.dataset.chk;p.checks=e.target.checked?[...new Set([...p.checks,i])]:p.checks.filter(x=>x!==i);save();return}if(e.target.id==="lkg"&&LK){LK.grace=+e.target.value;lkSave();toast("Saved");return}if(e.target.id==="restoreF"&&e.target.files[0]){e.target.files[0].text().then(restoreFrom);e.target.value=""}});
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e;if(view.sub==="install")render()});
 addEventListener("appinstalled",()=>{installEvt=null;toast("Cherish is installed")});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
@@ -1629,6 +1763,7 @@ if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){
   }catch(e){}
 }
 render();
+if(lockOn())lockShow("unlock");
 }
 </script>
 </body>
