@@ -1,6 +1,6 @@
 // Cherish service worker: keeps the app working offline.
 // Bump VERSION whenever index.html or any app file changes, so phones pick up the new version.
-const VERSION = "cherish-v14";
+const VERSION = "cherish-v15";
 const APP = [
   "./",
   "./index.html",
