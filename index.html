@@ -498,8 +498,8 @@ flirt:["Flirt",["Can't stop thinking about you today.","You looked beautiful thi
 thanks:["Thank you",["Thank you for everything you did today. I noticed.","Thanks for being so patient with me lately.","Thank you for how well you care for everyone.","I don't say it enough: thank you for all you do."]],
 sorry:["Sorry",["I'm sorry about earlier. I was wrong to speak to you like that.","I've been thinking about this morning. I'm sorry. Can we talk tonight?","I'm sorry. You didn't deserve that. I love you."]]
 };
-const TODAY_PARTS=[["plan","This week's plan"],["moment","Moments through the day"],["habits","Habits due today"],["grat","Evening thankful prompt"],["moods","How does she seem?"],["pray","Pray for her"],["course","Next course lesson"],["cycle","Her cycle"],["coming","Coming up"],["load","Mental load"],["stop","Stop doing focus"],["know","Love map and This or that"],["help","Need help right now?"]];
-const MORE_GROUPS=[["This week",["plan","habits","checkin","dategen","gifts"]],["Know her",["askher","learn","lovemap","tot","moods","cycle"]],["Serve her",["load","stop","texts","grat","listen","pause"]],["Grow",["christ","seasons","faith","mentors"]],["Hard times",["hard"]],["Settings",["show","install","setup"]]];
+const TODAY_PARTS=[["plan","This week's plan"],["moment","Moments through the day"],["habits","Habits due today"],["grat","Evening thankful prompt"],["moods","How does she seem?"],["pray","Pray for her"],["bro","Brother check-in"],["course","Next course lesson"],["cycle","Her cycle"],["coming","Coming up"],["load","Mental load"],["stop","Stop doing focus"],["know","Love map and This or that"],["help","Need help right now?"]];
+const MORE_GROUPS=[["This week",["plan","habits","checkin","dategen","gifts"]],["Know her",["askher","learn","lovemap","tot","moods","cycle"]],["Serve her",["load","stop","texts","grat","listen","pause"]],["Grow",["christ","faith","brother","mentors","seasons"]],["Hard times",["hard"]],["Settings",["show","install","setup"]]];
 const HERLANGS={words:"Kind words: hearing what he loves and appreciates about me",time:"Time together: his full attention, phone away",gifts:"Thoughtful gifts: little things that show he was thinking of me",help:"Practical help: him taking things off my plate",touch:"Affection: hugs, holding hands, being close"};
 const LMYOU=["Who is your closest friend right now?","What is stressing you most at the moment?","What are you most looking forward to?","What's your biggest worry about the family right now?","What's a dream you haven't told many people about?","What do you do to relax when you get the chance?","Who in your life is hard for you at the moment?","What's your favourite meal right now?","What song, show or book are you into at the moment?","What would your perfect Saturday look like?","What's something you're proud of this year?","What do you wish you had more time for?","Which of your friends is going through a hard time?","What's your favourite memory of the two of you?","What's the best gift you've ever received?","What's a fear you carry?","What are you praying about these days?","What drains you most in a normal week?","What gives you energy?","What's something you'd love to learn or try?","Where would you most like to travel?","How did your faith become your own?","What did you want to be when you were young?","Who has shaped your life the most?","What from your childhood still shapes you today?","What makes you laugh the most?","How do you like to be comforted when you're sad?","What do you wish he understood better about you?","What's a small thing that really annoys you?","What would make this a great year for you?"];
 const TOTHER={1:[0,"A night out you know about ahead"],2:["He tries to fix the problem","He just listens"],8:[0,"A quiet birthday with him"],9:["He plans the date","You plan it together"],12:[0,"Time out with him"],14:["He asks before helping","He just jumps in and helps"],17:["He makes the bookings and decisions","He checks with you first"],21:["Being left to rest when you're sick","Being fussed over when you're sick"],23:[0,"He cooks while you rest"]};
@@ -515,6 +515,8 @@ const HARDQ=[
 ["We rarely talk about anything except logistics",0],["We avoid spending time alone together",0],["Arguments are frequent, or they get nasty",0],["There's eye-rolling, mockery or name-calling between us",0],["We've stopped being affectionate",0],
 ["One of us has talked about separating or divorce",1],["There's been an affair or a serious betrayal of trust",1],["I feel hopeless about us",1],["My anger has frightened her, or I've hurt her",2]];
 const HELP=[["Emergency","000","If anyone is in danger right now"],["Lifeline","13 11 14","Crisis support and suicide prevention, 24/7"],["MensLine Australia","1300 78 99 78","Counselling for men about relationships, stress and anger, 24/7"],["Men's Referral Service","1300 766 491","For men worried about their own anger or behaviour, 24/7"],["1800RESPECT","1800 737 732","For anyone affected by domestic, family or sexual violence, and those supporting them, 24/7"],["Relationships Australia","1300 364 277","Couples and family counselling. Weekdays, business hours. Not a crisis line."],["Beyond Blue","1300 22 4636","Depression and anxiety support, 24/7"],["PANDA","1300 726 306","Pregnancy and new-parent anxiety and depression, for mums and dads. Monday to Saturday."]];
+const BROQ=[["love","How did I love her this week?","Took the kids Saturday so she could rest"],["short","Where did I fall short?","Snapped at her when I was tired"],["next","One thing I'll do for her next week","Plan Friday's date night"],["pray","How you can pray for me","Patience after work"]];
+const BROHARD=["eyes","Have I kept my eyes and my phone clean?","Honest answer"];
 const CHECKIN=["What's something that went well for you this week?","What was hard this week?","What's one thing I could do this week to make your life easier?","Is anything coming up that I should know about or help with?","What can we pray about together?"];
 const COURSES=[
 {id:"hard",hard:true,name:"When it's hard",stages:[],blurb:"Six honest lessons for the hard seasons.",verse:"\"Two are better than one… If either of them falls down, one can help the other up.\" Ecclesiastes 4:9–10",
@@ -598,7 +600,7 @@ const KEY="cherish.v1";
 let S;
 const blank=()=>({setup:false,her:"",me:"",anniv:"",bday:"",stage:"",love:[],file:{},dates:[],log:{},missed:[],cycle:{start:"",len:28},checkins:[],tr:"straight",courses:{},load:{},loadx:[]});
 try{S=JSON.parse(localStorage.getItem(KEY))||blank()}catch(e){S=blank()}
-S.courses=S.courses||{};S.habits=S.habits||[];S.plan=S.plan||{};S.hide=S.hide||[];S.replies=S.replies||[];S.stop=S.stop||[];S.grat=S.grat||[];S.tot=S.tot||{};S.lmap=S.lmap||{};S.gifts=S.gifts||[];S.moods=S.moods||[];S.mentor=S.mentor||{name:"",next:"",notes:[]};S.seenV=S.seenV||[];S.devo=S.devo||{done:{},cur:null};S.pray=S.pray||[];S.hcheck=S.hcheck||[];S.dateNo=S.dateNo||[];S.dateF=S.dateF||{w:"any",c:2,sit:true};S.ci=S.ci||null;S.load=S.load||{};S.loadx=S.loadx||[];
+S.courses=S.courses||{};S.habits=S.habits||[];S.plan=S.plan||{};S.hide=S.hide||[];S.replies=S.replies||[];S.stop=S.stop||[];S.grat=S.grat||[];S.tot=S.tot||{};S.lmap=S.lmap||{};S.gifts=S.gifts||[];S.moods=S.moods||[];S.mentor=S.mentor||{name:"",next:"",notes:[]};S.seenV=S.seenV||[];S.devo=S.devo||{done:{},cur:null};S.pray=S.pray||[];S.bro=S.bro||{name:"",phone:"",day:5,sent:[],hard:false};S.hcheck=S.hcheck||[];S.dateNo=S.dateNo||[];S.dateF=S.dateF||{w:"any",c:2,sit:true};S.ci=S.ci||null;S.load=S.load||{};S.loadx=S.loadx||[];
 if(!Array.isArray(S.love))S.love=S.love?[S.love]:[];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let view={sub:null,arg:null,trTab:"phrases",q:"",step:0,timer:null,ends:0};
@@ -684,6 +686,7 @@ V.today=()=>{
   {const u=S.grat.filter(x=>!x.told);if(u.length>=3)att.push(al(`<strong>Tell her what you noticed.</strong> "${esc(u[0].t)}"`,`<button class="btn sm pri" data-a="gtold" data-id="${u[0].id}">Told her</button>`))}
   followDue().forEach(x=>att.push(al(`<strong>${esc(x.t)}</strong>${daysTo(parse(x.follow))===0?"":" (from "+DAYS[parse(x.follow).getDay()]+")"}. Ask her how it went.`,`<button class="btn sm pri" data-a="fasked" data-s="${x.sec}" data-id="${x.id}">Asked</button>`)));
   {const g=occasions().find(x=>x.days>1&&x.days<=21&&!sorted(x.key));if(g)att.push(al(`<strong>${esc(g.n)}</strong> is ${inDays(g.days).toLowerCase()}. No gift sorted yet.`,`<button class="btn sm pri" data-a="ggo" data-go="dates">Gift list</button>`))}
+  if(on("bro")&&broDue())att.push(al(`<strong>Check in with ${esc(S.bro.name)}.</strong> An honest text about your week as a husband.`,`<button class="btn sm pri" data-a="sub" data-v="brother" data-go="more">Write it</button><button class="btn sm" data-a="broskip">Skip</button>`));
   if(needBackup())att.push(al(`<strong>${S.backup?"Time for a fresh backup.":"Keep her file safe."}</strong> Make a backup.`,`<button class="btn sm" data-a="sub" data-v="install" data-go="more">Back up</button>`));
   /* 3. Everything else: one compact line each */
   const row=(t,sub,attrs)=>`<${attrs.startsWith("href")?"a":"button"} class="trow" ${attrs}><span><strong>${t}</strong>${sub?`<br><span class="hint">${sub}</span>`:""}</span><span class="chev" aria-hidden="true">›</span></${attrs.startsWith("href")?"a":"button"}>`;
@@ -715,7 +718,7 @@ ${planCard()}${on("moment")?momentCard():""}${on("habits")?habitCard():""}${on("
 ${on("moods")?`<section class="card"><div class="row" style="justify-content:space-between"><div class="lbl">How does ${her()} seem?</div><button class="linkbtn" data-a="mshare">Text her a check-in</button></div>
 <div class="chips scrollchips">${SIGNALS.map(x=>`<button class="chipb" data-a="msig" data-k="${x.k}">${x.l}</button>`).join("")}</div></section>`:""}
 ${on("pray")?`<section class="card"><div class="lbl">Pray for her</div><p style="font-size:18px;font-family:Fraunces,serif;margin:6px 0 0">${pr}</p>
-${op.length?`<p class="hint" style="margin-top:8px">Also: ${op.slice(0,2).map(x=>esc(x.t)).join(" · ")}</p>`:""}
+${(()=>{const w=[...fileItems().filter(x=>x.follow&&daysTo(parse(x.follow))>=0&&daysTo(parse(x.follow))<=7).map(x=>x.t),...op.map(x=>x.t)].filter((x,i,a)=>a.indexOf(x)===i).slice(0,3);return w.length?`<p class="hint" style="margin-top:8px"><strong>Pray about:</strong> ${w.map(esc).join(" · ")}</p>`:""})()}
 <div class="row" style="margin-top:10px">${nd?`<button class="btn sm" data-a="fopen" data-c="${nd.sr.id}" data-i="${nd.i}" data-go="more">Today's devotion</button>`:`<button class="btn sm" data-a="sub" data-v="faith" data-go="more">Devotions</button>`}<button class="btn sm" data-a="fgo" data-v="pray" data-go="more">Prayer list</button></div></section>`:""}
 ${rows.length?`<section class="card" style="padding:4px 16px">${rows.join("")}</section>`:""}`;
 };
@@ -760,7 +763,7 @@ ${(()=>{const nx=occasions().find(x=>x.days<=60);const n=S.gifts.filter(g=>g.st!
 <section class="card"><h3>Remember the hard days too</h3><p class="hint">The anniversary of a loss, a parent's passing, a miscarriage. Add them and mark "go gently" so you're ready.</p></section>`;
 };
 
-const MORE=[["hard","When it's hard","Drifting, conflict, porn, anger and broken trust. Where to get help."],["plan","Sunday planner","Five minutes to plan the week with her in mind"],["askher","Ask her","Send her a few questions. Her answers come back to you."],["show","Today settings","Choose which parts of Today you see"],["texts","Text starters","Messages ready to send: encourage, thank, pray, flirt"],["grat","Thankful for her","Notice one thing a day, then tell her"],["stop","Stop doing","The small things that wear her down, one at a time"],["habits","My habits","Small things you do for her regularly, with reminders"],["christ","Love like Christ","Seven lessons on loving her as Christ loves the church"],["learn","What I'm learning about her","Everything Cherish has noticed, in one place"],["lovemap","Love map","How well do you know her world right now?"],["tot","This or that","Learn what she prefers, one quick question at a time"],["gifts","Gift list","Ideas, occasions and what she loved"],["moods","Moods and signals","Log what you notice, get ideas, and learn what helps her"],["mentors","Mentor wisdom","Videos from husbands married 30+ years, and finding a mentor of your own"],["faith","Prayer and devotions","Devotional series, praying for her, and a monthly check on how you're going"],["dategen","Date night ideas","Find a date by budget, place and season, then plan it"],["seasons","Seasons of life","Short courses: pregnancy, after the birth, loss, menopause and more"],["load","The mental load","See the jobs she carries, and choose which ones you'll own"],["listen","Fix it or listen?","The one question that changes most conversations"],["pause","Pause and repair","Cool-down timer, apology builder, coming back together"],["checkin","Weekly check-in","A 10-minute guided talk for the two of you"],["cycle","Cycle support","Know her season of the month and how to help"],["install","Install and back up","Put Cherish on your home screen and keep a safe copy"],["setup","Her details and settings","Names, dates, season of life, your data"]];
+const MORE=[["hard","When it's hard","Drifting, conflict, porn, anger and broken trust. Where to get help."],["plan","Sunday planner","Five minutes to plan the week with her in mind"],["askher","Ask her","Send her a few questions. Her answers come back to you."],["show","Today settings","Choose which parts of Today you see"],["texts","Text starters","Messages ready to send: encourage, thank, pray, flirt"],["grat","Thankful for her","Notice one thing a day, then tell her"],["stop","Stop doing","The small things that wear her down, one at a time"],["habits","My habits","Small things you do for her regularly, with reminders"],["christ","Love like Christ","Seven lessons on loving her as Christ loves the church"],["learn","What I'm learning about her","Everything Cherish has noticed, in one place"],["lovemap","Love map","How well do you know her world right now?"],["tot","This or that","Learn what she prefers, one quick question at a time"],["gifts","Gift list","Ideas, occasions and what she loved"],["moods","Moods and signals","Log what you notice, get ideas, and learn what helps her"],["mentors","Mentor wisdom","Videos from husbands married 30+ years, and finding a mentor of your own"],["brother","Check in with a brother","One honest text a week to a man you trust"],["faith","Prayer and devotions","Devotional series, praying for her, and a monthly check on how you're going"],["dategen","Date night ideas","Find a date by budget, place and season, then plan it"],["seasons","Seasons of life","Short courses: pregnancy, after the birth, loss, menopause and more"],["load","The mental load","See the jobs she carries, and choose which ones you'll own"],["listen","Fix it or listen?","The one question that changes most conversations"],["pause","Pause and repair","Cool-down timer, apology builder, coming back together"],["checkin","Weekly check-in","A 10-minute guided talk for the two of you"],["cycle","Cycle support","Know her season of the month and how to help"],["install","Install and back up","Put Cherish on your home screen and keep a safe copy"],["setup","Her details and settings","Names, dates, season of life, your data"]];
 V.more=()=>{
   if(view.sub==="seasons"&&view.arg)return SUB.seasons();
   if(view.sub==="faith"&&view.arg)return SUB.faith();
@@ -955,8 +958,9 @@ SUB.faith=()=>{
     return `<button class="back" data-a="fhome">‹ Prayer and devotions</button><h1 style="margin:6px 0 6px">Praying for ${her()}</h1>
 <div class="ask"><strong>Ask her this week</strong><p>"How can I pray for you?" Then write it down here.</p></div>
 <form id="prayF" class="addrow" style="margin:14px 0"><input id="prayT" placeholder="Something to pray about for her" aria-label="New prayer"><button class="btn sm pri" type="submit">Add</button></form>
+${(()=>{const w=prayWeek();return w.length?`<section class="card"><h3>From her week</h3><p class="hint">Things coming up for her. Tap to add them.</p><ul class="list">${w.map(x=>`<li><span>${esc(x.t)}<br><span class="hint">${x.w}</span></span><button class="btn sm" data-a="padd" data-k="${esc(x.k)}" data-t="${esc(x.t)}">Pray</button></li>`).join("")}</ul></section>`:""})()}
 <section class="card"><h3>Praying for</h3>${open.length?`<ul class="list">${open.map(x=>`<li><span>${esc(x.t)}<br><span class="hint">Since ${fmt(parse(x.d))}</span></span><span class="row" style="flex-wrap:nowrap"><button class="btn sm" data-a="pans" data-id="${x.id}">Answered</button><button class="x" aria-label="Remove" data-a="pdel" data-id="${x.id}">×</button></span></li>`).join("")}</ul>`:`<p class="hint">Nothing yet.</p>`}</section>
-${ans.length?`<section class="card"><h3>Answered</h3><p class="hint">Remember these together. They're worth thanking God for.</p><ul class="list">${ans.slice().reverse().map(x=>`<li><span>${esc(x.t)}<br><span class="hint">Answered ${fmt(parse(x.ans))}</span></span><button class="x" aria-label="Remove" data-a="pdel" data-id="${x.id}">×</button></li>`).join("")}</ul></section>`:""}`}
+${ans.length?`<section class="card"><h3>Answered</h3><p class="hint">Remember these together. They're worth thanking God for.</p><ul class="list">${ans.slice().reverse().map(x=>`<li><span>${esc(x.t)}<br><span class="hint">Answered ${fmt(parse(x.ans))}${x.told?" · told her":""}</span></span><span class="row" style="flex-wrap:nowrap">${x.told?"":`<button class="btn sm" data-a="ptell" data-id="${x.id}">Tell her</button>`}<button class="x" aria-label="Remove" data-a="pdel" data-id="${x.id}">×</button></span></li>`).join("")}</ul></section>`:""}`}
   if(a==="check"){const cur=S.hcheck.find(x=>x.m===ym()),prev=S.hcheck.filter(x=>x.m!==ym()).slice(-1)[0],r=view.hr||(cur?cur.r.slice():[0,0,0,0,0,0]);view.hr=r;
     return `<button class="back" data-a="fhome">‹ Prayer and devotions</button><h1 style="margin:6px 0 6px">How am I going?</h1>
 <p class="hint">A quiet, honest look at your month. Just you and God. Nobody else sees this.</p>
@@ -1303,9 +1307,48 @@ SUB.hard=()=>{
 ${HARDQ.map(([t],i)=>`<label class="checkrow"><input type="checkbox" data-hc="${i}" ${sel.includes(i)?"checked":""}><span>${t}</span></label>`).join("")}
 <button class="btn pri" data-a="hcres" style="margin-top:12px">What does this mean?</button>${res?`<div style="margin-top:12px">${res}</div>`:""}</section>
 <button class="card entry" data-a="course" data-c="hard"><div class="row" style="justify-content:space-between"><h3>${c.name}</h3><span class="chev">›</span></div><p class="hint">${c.lessons.map(l=>l.t).join(" · ")}</p><div class="meter"><span style="width:${Math.round(pg.done.length/c.lessons.length*100)}%"></span></div></button>
+<button class="card entry" data-a="sub" data-v="brother"><h3>Tell one trusted man</h3><p class="hint">${S.bro.name?`Check in with ${esc(S.bro.name)} this week`:"Set up a weekly check-in with a man you trust"}</p></button>
 <section class="card"><h3>Who to call</h3><ul class="list">${HELP.map(([n,num,d])=>`<li><span><strong>${n}</strong><br><span class="hint">${d}</span></span><a class="btn sm" href="tel:${num.replace(/\s/g,"")}">${num}</a></li>`).join("")}</ul>
 <p class="hint" style="margin-top:10px">For a Christian counsellor, ask your pastor, or use the Christian Counsellors Association of Australia's directory at <a href="https://ccaa.net.au/" target="_blank" rel="noopener">ccaa.net.au</a>.</p></section>
 <p class="hint">Cherish isn't a counsellor and can't replace one. These numbers are for Australia.</p>`;
+};
+function prayWeek(){const have=new Set(S.pray.map(x=>x.src).filter(Boolean)),out=[];
+  fileItems().filter(x=>x.follow&&daysTo(parse(x.follow))>=0&&daysTo(parse(x.follow))<=14).forEach(x=>out.push({k:"f:"+x.id,t:x.t,w:inDays(daysTo(parse(x.follow))).toLowerCase()}));
+  allDates().filter(x=>x.hard&&daysTo(x.next)>=0&&daysTo(x.next)<=14).forEach(x=>out.push({k:"d:"+x.id+":"+ymd(x.next),t:x.name,w:inDays(daysTo(x.next)).toLowerCase()}));
+  if(planned()&&S.plan.notes)out.push({k:"p:"+S.plan.wk,t:S.plan.notes,w:"this week"});
+  return out.filter(x=>!have.has(x.k))}
+const toYou=t=>t.replace(/^her\b/i,"your").replace(/\b(for|to|with|about) her$/i,"$1 you").replace(/^./,c=>c.toLowerCase());
+const tellText=x=>`I've been praying for you about ${toYou(x.t)} since ${fmt(parse(x.d))}. I think God has answered it, and I'm so thankful. I love you.`;
+const smsTo=(n,t)=>"sms:"+(n||"").replace(/[^\d+]/g,"")+(isIOS?"&":"?")+"body="+encodeURIComponent(t);
+/* ---------- brother check-in ---------- */
+const broSent=()=>S.bro.sent.includes(weekKey(today()));
+const broDue=()=>S.bro.name&&!broSent()&&S.bro.skip!==weekKey(today())&&today().getDay()>=S.bro.day;
+function broFacts(){const L=[],f=S.stop.find(x=>x.st==="focus");
+  if(f)L.push("Trying to stop: "+f.t.charAt(0).toLowerCase()+f.t.slice(1));
+  const hs=S.habits.map(hWeek).filter(([,d])=>d);if(hs.length){const dn=hs.reduce((a,[x])=>a+x,0),du=hs.reduce((a,[,y])=>a+y,0);L.push(`My habits for her: ${dn} of ${du} this week`)}
+  const g=S.grat.filter(x=>daysTo(parse(x.d))>=-7).length;if(g)L.push(`Noticed ${g} ${g===1?"thing":"things"} I'm thankful for in her`);
+  return L}
+function broText(){const v=view.bro||{},n=S.bro.name||"mate",qs=[...BROQ,...(S.bro.hard?[BROHARD]:[])];
+  const lines=qs.filter(([k])=>v[k]).map(([k,q])=>`${q}\n${v[k]}`),f=broFacts();
+  return `Hi ${n}, here's my week as a husband.\n\n${lines.join("\n\n")}${f.length?"\n\n"+f.join("\n"):""}\n\nHow did you go with your wife this week? How can I pray for you?`}
+function broRead(){view.bro=view.bro||{};document.querySelectorAll("[data-bq]").forEach(x=>view.bro[x.dataset.bq]=x.value.trim())}
+SUB.brother=()=>{const B=S.bro,v=view.bro||{},qs=[...BROQ,...(B.hard?[BROHARD]:[])],f=broFacts();
+  const setup=`<form id="broF"><label for="bn">His name</label><input id="bn" value="${esc(B.name)}" autocomplete="off" placeholder="A friend, your mentor, a man from church">
+<label for="bp">His mobile</label><input id="bp" type="tel" inputmode="tel" value="${esc(B.phone)}" placeholder="04xx xxx xxx">
+<label for="bd">Check-in day</label><select id="bd">${DAYS.map((d,i)=>`<option value="${i}" ${B.day===i?"selected":""}>${d}</option>`).join("")}</select>
+<label class="checkrow" style="margin-top:12px"><input type="checkbox" id="bh" ${B.hard?"checked":""}><span>Add a question about what I look at online</span></label>
+<div class="row" style="margin-top:12px"><button class="btn pri" type="submit">Save</button></div></form>`;
+  return `<h1 style="margin:6px 0 6px">Check in with a brother</h1>
+<p style="font-family:Fraunces,serif;font-size:18px">"Confess your sins to each other and pray for each other so that you may be healed." James 5:16</p>
+<p class="hint">Choose one man you trust, and send him an honest text about your marriage once a week. Ask how he's going too. It's easier to keep going when someone is asking.</p>
+${B.name?`<section class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">This week</h3><span class="hint">${broSent()?"Sent ✓":"Every "+DAYS[B.day]}</span></div>
+${qs.map(([k,q,ph])=>`<label for="bq-${k}">${q}</label><textarea id="bq-${k}" data-bq="${k}" rows="2" placeholder="${esc(ph)}">${esc(v[k]||"")}</textarea>`).join("")}
+${f.length?`<p class="hint" style="margin-top:10px">Cherish will add:<br>${f.map(esc).join("<br>")}</p>`:""}
+<div class="row" style="margin-top:12px"><button class="btn pri" data-a="brosend">Send to ${esc(B.name)}</button><button class="btn" data-a="brocopy">Copy</button></div>
+<p class="hint" style="margin-top:8px">${B.phone?"Opens your messages with it ready. Nothing is sent until you tap send.":"Add his mobile below so Send goes straight to him, or copy it into WhatsApp."} Your answers aren't kept in Cherish.</p></section>
+<details class="card"><summary><strong>${esc(B.name)}</strong> <span class="hint">${B.phone?esc(B.phone):"no number yet"} · ${DAYS[B.day]}s</span></summary>${setup}</details>`
+:`<section class="card"><h3>Who will you ask?</h3><ul class="plist"><li>A man you'd be honest with about your marriage, and who'll be honest back.</li><li>Married, and loves his wife well.</li><li>Ask him: "Would you check in with me each week about how I'm going as a husband? I'll do the same for you."</li></ul>${setup}</section>`}
+${B.sent.length?`<p class="hint">You've checked in ${B.sent.length} ${B.sent.length===1?"week":"weeks"}.</p>`:""}`;
 };
 SUB.setup=()=>V.setup()+`<section class="card"><h3>Your data</h3><p class="hint">Everything is stored on this device only. Make a backup before you change phones. Clearing can't be undone.</p><div class="row"><button class="btn" data-a="sub" data-v="install">Back up or restore</button><button class="btn" data-a="wipe">Clear all data</button></div></section>`;
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
@@ -1320,15 +1363,18 @@ ${installed()?`<p>Cherish is installed. It opens like any other app and works wi
 :isIOS?`<ol class="steps"><li>Open this page in <strong>Safari</strong>.</li><li>Tap the <strong>Share</strong> button (the square with an arrow).</li><li>Scroll down and tap <strong>Add to Home Screen</strong>.</li><li>Tap <strong>Add</strong>. Then open Cherish from your home screen.</li></ol><p class="hint">Use the home screen icon from then on. Safari and the installed app keep separate data.</p>`
 :`<ol class="steps"><li>Open this page in <strong>Chrome</strong>.</li><li>Tap the <strong>⋮</strong> menu.</li><li>Tap <strong>Add to Home screen</strong> or <strong>Install app</strong>.</li></ol>`}
 </section>
+${isIOS&&!installed()?`<section class="card alert" style="display:block"><strong>Your data isn't safe in Safari.</strong><p style="margin:6px 0 0">If you go 7 days without opening it, Safari on iPhone may delete everything Cherish has saved. Put Cherish on your home screen and it keeps everything. Make a backup first, then install.</p></section>`:""}
 <section class="card"><h3>Back up your data</h3>
 <p class="hint">Her file, dates and check-ins live only on this phone. If the phone is lost or the app is deleted, they're gone. A backup is a small file you can keep in iCloud Drive, Google Drive or email to yourself.</p>
 <p>Last backup: <strong>${last}</strong></p>
-<div class="row"><button class="btn pri" data-a="backup">Save backup file</button><button class="btn" data-a="backupcopy">Copy as text</button></div></section>
+${canShareFile()?`<div class="row"><button class="btn pri" data-a="backupshare">Save backup</button><button class="btn" data-a="backupcopy">Copy as text</button></div><p class="hint" style="margin-top:8px">${isIOS?"Choose <strong>Save to Files</strong>, then iCloud Drive. Or mail it to yourself.":"Choose Drive, email or Files."}</p>`
+:`<div class="row"><button class="btn pri" data-a="backup">Save backup file</button><button class="btn" data-a="backupcopy">Copy as text</button></div>`}</section>
 <section class="card"><h3>Restore from a backup</h3>
 <p class="hint">This replaces everything currently in the app with the backup.</p>
 <label for="restoreF" class="btn" style="display:inline-flex;margin:0">Choose backup file</label><input id="restoreF" type="file" accept=".json,application/json" hidden>
 </section>`;
 };
+const canShareFile=()=>{try{return !!(navigator.canShare&&navigator.canShare({files:[new File(["{}"],"t.json",{type:"application/json"})]}))}catch(e){return false}};
 const backupText=()=>JSON.stringify({app:"cherish",v:1,saved:new Date().toISOString(),data:S},null,1);
 function restoreFrom(txt){
   try{const o=JSON.parse(txt),d=o&&o.app==="cherish"?o.data:o;if(!d||typeof d!=="object"||!("setup" in d))throw 0;
@@ -1391,6 +1437,7 @@ document.addEventListener("submit",e=>{
   if(id==="capF"){const t=$("#capT").value.trim(),f=$("#capF2").value;let s=$("#capS").value;if(!t)return;if(f&&s==="wish")s="coming";(S.file[s]=S.file[s]||[]).push({id:uid(),t,d:ymd(new Date()),follow:f||null,asked:false});save();closeSheet();toast(f?"Saved. Cherish will remind you before and after.":"Saved to her file");render()}
   if(id==="gratF"||id==="gratF2"){const t=$(id==="gratF"?"#grT":"#grT2").value.trim();if(!t)return;S.grat.push({id:uid(),t,d:ymd(new Date()),told:false});save();toast("Saved. Tell her sometime this week.");const y=scrollY;render();scrollTo(0,y);return}
   if(id==="stopF"){const t=$("#stopT").value.trim();if(!t)return;S.stop.push({id:uid(),t,d:ymd(new Date()),st:"list"});save();const y=scrollY;render();scrollTo(0,y);return}
+  if(id==="broF"){const n=$("#bn").value.trim();if(!n){toast("Add his name");return}S.bro.name=n;S.bro.phone=$("#bp").value.trim();S.bro.day=+$("#bd").value;S.bro.hard=$("#bh").checked;broRead();save();toast("Saved");render();return}
   if(id==="phF"){S.herPhone=$("#phN").value.trim();save();toast("Saved");render();return}
   if(id==="repF"){const t=$("#repT").value.trim();if(!t)return;openReply(t.includes("#reply=")?t.split("#reply=")[1]:t);return}
   if(id==="herF"){const A=dec(location.hash.slice(5)),f=e.target,r={};
@@ -1476,6 +1523,13 @@ document.addEventListener("click",e=>{
     fdone(){const sr=SERIES.find(x=>x.id===view.arg),dn=devoDone(sr.id);if(!dn.includes(view.lesson))dn.push(view.lesson);save();
       if(view.lesson<sr.days.length-1)view.lesson++;else{view.lesson=null;toast(dn.length===sr.days.length?"Series complete. Well done.":"Saved")}render();scrollTo(0,0)},
     pans(){const x=S.pray.find(y=>y.id===b.dataset.id);x.ans=ymd(new Date());save();toast("Praise God!");render()},
+    padd(){S.pray.push({id:uid(),t:b.dataset.t,d:ymd(new Date()),ans:null,src:b.dataset.k});save();toast("Added to your prayer list");const y=scrollY;render();scrollTo(0,y)},
+    ptell(){const x=S.pray.find(y=>y.id===b.dataset.id);if(!x)return;x.told=ymd(new Date());save();render();location.href=smsHref(tellText(x))},
+    brosend(){broRead();const v=view.bro;if(!Object.values(v).some(Boolean)){toast("Answer at least one first");return}const t=broText(),wk=weekKey(today());if(!S.bro.sent.includes(wk))S.bro.sent.push(wk);save();view.bro={};render();location.href=smsTo(S.bro.phone,t)},
+    brocopy(){broRead();const t=broText();try{navigator.clipboard.writeText(t).then(()=>toast("Copied. Paste it into your messages."),()=>toast("Couldn't copy"))}catch(err){toast("Couldn't copy")}},
+    broskip(){S.bro.skip=weekKey(today());save();render()},
+    backupshare(){const f=new File([backupText()],"cherish-backup-"+ymd(new Date())+".json",{type:"application/json"});
+      navigator.share({files:[f],title:"Cherish backup"}).then(()=>{S.backup=ymd(new Date());save();toast("Backup saved");render()},err=>{if(err&&err.name!=="AbortError")toast("Couldn't share. Try Copy as text.")})},
     pdel(){S.pray=S.pray.filter(y=>y.id!==b.dataset.id);save();render()},
     hset(){view.hr[+b.dataset.i]=+b.dataset.v;const y=scrollY;render();scrollTo(0,y)},
     hsave(){if(view.hr.some(v=>!v)){toast("Answer each one first");return}const g=$("#hgrow").value;const rec={m:ym(),r:view.hr.slice(),g:g===""?null:+g};
